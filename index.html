@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dhawal: motion design, branding, graphic design and video production</title>
+<meta name="description" content="Portfolio of Dhawal, a designer and filmmaker working across motion design, branding, graphic design and video production.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎬</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="wm" href="#top" aria-label="Dhawal, home">Dhawal</a>
+  <nav aria-label="Main"><a href="#work" id="nw">Works</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+</header>
+
+<div id="v-home">
+  <section class="hero" id="top" aria-label="Showreel">
+    <div class="hs">
+      <div class="hx">
+        <h1 class="tg">Dhawal is a designer and filmmaker. Motion, branding, graphics and video for brands that want to be remembered.</h1>
+        <div class="tb">
+          <p class="ht" id="ht"></p>
+          <p class="hm" id="hm"></p>
+          <a class="hgo" id="hgo" href="#work">View project</a>
+        </div>
+      </div>
+      <div class="cvs"><a class="cv" id="cv" href="#work" tabindex="-1" aria-hidden="true"></a></div>
+    </div>
+    <div class="tml" id="tml">
+      <div class="rl" id="rl" aria-hidden="true"></div>
+      <div class="tr" id="tr" role="group" aria-label="Showreel timeline"></div>
+      <div class="phd" id="phd" aria-hidden="true"><span id="tc">00:00:00</span></div>
+    </div>
+    <p class="hi">Scrub the timeline to browse the reel. Select a frame to open that page.</p>
+  </section>
+
+  <section class="sec" id="recent">
+    <div class="hd"><h2>Works</h2><div class="ctl"><a class="btn" href="#work" data-f="all">View all projects</a></div></div>
+    <div class="car" id="car"><div class="trk" id="trk"></div></div>
+  </section>
+
+  <section class="sec g2" id="disciplines">
+    <h2>What I make</h2>
+    <div class="discs" id="dc"></div>
+  </section>
+
+  <section class="sec" id="about">
+    <div class="ab">
+      <h2>Hi, I’m Dhawal. I design and film things for brands.</h2>
+      <div>
+        <p>I work across motion, identity, graphic design and video, so a project can start as a logo sketch and end as a launch film without changing hands.</p>
+        <p>I like clear briefs, early drafts and feedback that arrives in plain language. Most projects take two to six weeks.</p>
+        <p class="tl">Tools: After Effects, Cinema 4D, Illustrator, Photoshop, Premiere Pro, DaVinci Resolve and Figma.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec deep" id="contact">
+    <h2>Tell me what you’re making.</h2>
+    <a class="big" href="mailto:hello@dhawal.design">hello@dhawal.design</a>
+    <div class="soc"><a href="#">Instagram</a><a href="#">Behance</a><a href="#">Vimeo</a><a href="#">LinkedIn</a></div>
+  </section>
+</div>
+
+<main id="v-work" hidden>
+  <section class="sec" style="padding-top:clamp(2rem,5vw,4rem)">
+    <h1 class="pt">Works</h1>
+    <p class="lede">Filter by discipline, then by category. Select a project to read the full story.</p>
+    <div class="fl" id="fl" role="group" aria-label="Filter by discipline"></div>
+    <div class="sl" id="sl" role="group" aria-label="Filter by category"></div>
+    <p id="cnt" aria-live="polite"></p>
+    <ul class="grid" id="gr"></ul>
+    <p class="end">Have a project in mind? <a href="#contact">Tell me about it</a></p>
+  </section>
+</main>
+<main id="v-proj" hidden></main>
+
+<footer>© 2026 Dhawal. All rights reserved.</footer>
+
+<script src="js/content.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
