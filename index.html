@@ -3,70 +3,73 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Dhawal: motion design, branding, graphic design and video production</title>
-<meta name="description" content="Portfolio of Dhawal, a designer and filmmaker working across motion design, branding, graphic design and video production.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎬</text></svg>">
+<title>Dhawal Themaskar: motion design, branding, graphic design and video production</title>
+<meta name="description" content="Portfolio of Dhawal Themaskar, a designer and filmmaker working across motion design, branding, graphic design and video production.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%232433FF%22/><text x=%2250%22 y=%2275%22 font-size=%2270%22 font-weight=%22800%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22sans-serif%22>D</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
+<div id="ld" aria-hidden="true"><div class="h t"><span>Dhawal</span></div><div class="h b"><span>Dhawal</span></div></div>
+<div id="neg" aria-hidden="true"></div>
 
 <header class="top">
-  <a class="wm" href="#top" aria-label="Dhawal, home">Dhawal</a>
-  <nav aria-label="Main"><a href="#work" id="nw">Works</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+  <a class="wm" href="#/" aria-label="Dhawal, home">Dhawal<i></i></a>
+  <nav aria-label="Main"><a href="#/work" data-v="work">Work</a><a href="#/about" data-v="about">About</a><a href="#/contact" data-v="contact">Contact</a></nav>
+  <button class="zg" id="zg" type="button" aria-pressed="false"><span class="sw" aria-hidden="true"></span>Zero gravity</button>
 </header>
 
-<div id="v-home">
-  <section class="hn" id="top" aria-label="Introduction">
-    <div class="stage" id="stage">
-      <div class="ph" id="ph" aria-hidden="true"><span id="tc">00:00:00</span></div>
-      <h1 id="nm" aria-label="Dhawal"><span class="l" aria-hidden="true">D</span><span class="l" aria-hidden="true">h</span><span class="l" aria-hidden="true">a</span><span class="l" aria-hidden="true">w</span><span class="l" aria-hidden="true">a</span><span class="l" aria-hidden="true">l</span></h1>
-    </div>
-    <div class="hb">
-      <p>Motion design, branding, graphic design and video production for brands that want to be remembered.</p>
-      <nav aria-label="Disciplines" id="hn"></nav>
-    </div>
-  </section>
-
-  <section class="sec g2" id="disciplines">
-    <h2>What I make</h2>
-    <div class="discs" id="dc"></div>
-  </section>
-
-  <section class="sec" id="about">
-    <div class="ab">
-      <h2>Hi, I’m Dhawal. I design and film things for brands.</h2>
-      <div>
-        <p>I work across motion, identity, graphic design and video, so a project can start as a logo sketch and end as a launch film without changing hands.</p>
-        <p>I like clear briefs, early drafts and feedback that arrives in plain language. Most projects take two to six weeks.</p>
-        <p class="tl">Tools: After Effects, Cinema 4D, Illustrator, Photoshop, Premiere Pro, DaVinci Resolve and Figma.</p>
+<main id="main">
+  <section class="hero" id="home" aria-label="Selected work">
+    <div class="stick" id="stick">
+      <div class="stage" id="stage" aria-hidden="true">
+        <div class="objw"><div class="obj" id="obj"></div></div>
+        <canvas id="trail"></canvas>
+      </div>
+      <div class="hb">
+        <p class="sub">Motion, branding, graphic design and video for brands that want to be remembered.</p>
+        <h1 class="tg">Dhawal Themaskar</h1>
+        <div class="bar">
+          <div class="flt hf" id="hf" role="group" aria-label="Filter works"></div>
+          <span class="cue">Scroll to discover<i></i></span>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="sec deep" id="contact">
-    <h2>Tell me what you’re making.</h2>
-    <a class="big" href="mailto:hello@dhawal.design">hello@dhawal.design</a>
-    <div class="soc"><a href="#">Instagram</a><a href="#">Behance</a><a href="#">Vimeo</a><a href="#">LinkedIn</a></div>
+  <section class="wk" id="wk" aria-labelledby="wkh" hidden>
+    <div class="wh"><h2 id="wkh">Work</h2><div class="flt" id="wf" role="group" aria-label="Filter works"></div></div>
+    <div class="grid" id="grid"></div>
+    <p class="none" id="gnone" hidden>New work is on its way.</p>
   </section>
-</div>
 
-<main id="v-work" hidden>
-  <section class="sec" style="padding-top:clamp(2rem,5vw,4rem)">
-    <h1 class="pt">Works</h1>
-    <p class="lede">Filter by discipline, then by category. Select a project to read the full story.</p>
-    <div class="fl" id="fl" role="group" aria-label="Filter by discipline"></div>
-    <div class="sl" id="sl" role="group" aria-label="Filter by category"></div>
-    <p id="cnt" aria-live="polite"></p>
-    <ul class="grid" id="gr"></ul>
-    <p class="end">Have a project in mind? <a href="#contact">Tell me about it</a></p>
-  </section>
+  <div class="page" id="pg" hidden>
+    <section class="sec" id="about" aria-labelledby="ah">
+      <div class="ab">
+        <h2 id="ah">Hi, I’m Dhawal.</h2>
+        <div class="at">
+          <p class="lead">I design and film things for brands. I work across motion, identity, graphic design and video, so a project can start as a logo sketch and end as a launch film without changing hands.</p>
+          <p>I like clear briefs, early drafts and feedback that arrives in plain language. Most projects take two to six weeks.</p>
+          <p class="tl">Tools: After Effects, Cinema 4D, Illustrator, Photoshop, Premiere Pro, DaVinci Resolve and Figma.</p>
+        </div>
+      </div>
+      <div class="discs" id="dc"></div>
+    </section>
+
+    <section class="sec ct" id="contact" aria-labelledby="ch">
+      <h2 id="ch">Tell me what you’re making.</h2>
+      <a class="big" id="mail" href="mailto:digidope4@gmail.com">digidope4@gmail.com</a>
+      <div class="soc" id="soc"></div>
+    </section>
+  </div>
 </main>
-<main id="v-proj" hidden></main>
 
-<footer>© 2026 Dhawal. All rights reserved.</footer>
+
+<button type="button" id="mo" hidden>Motion is reduced on your device. Play the animations</button>
+<dialog class="pj" id="pj" aria-labelledby="pt"></dialog>
 
 <script src="js/content.js"></script>
 <script src="js/main.js"></script>

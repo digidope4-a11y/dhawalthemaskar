@@ -1,42 +1,34 @@
 /* content.js: everything you will edit most often.
-   D = disciplines and their categories. P = your works. X = project page text (same order as P). G = gallery captions.
-   Optional fields on each work in P:
-     img:"images/cover.jpg"                          replaces the generated cover
-     gal:["images/a.jpg","images/b.jpg","images/c.jpg"]   the three gallery images on the project page
-     wide:1                                           show the cover as a wide frame (video works always are)
-     r:"Role text"                                    replaces the discipline's default role on the project page
-     note:"Small print"                               shown under the facts, for example a disclaimer
-     rows:[["The brief","..."],["The approach","..."]] replaces this work's text from X (any number of rows)
-     book:["images/p1.webp",...]  pdf:"docs/file.pdf"  turns the project page into a flip book (see README)
-     toc:[["Part",[["Page title",5]]]]  pt:{1:"Cover"}  jump list and page descriptions for the flip book
-   Without img and gal, the site draws generated artwork so the layout always looks complete. */
+   SITE = your name, email and social links.  D = your disciplines.  P = your works.
+   Each work in P:
+     t:"Title"  k:"motion|brand|graphic|video"  y:2026  c:[three colours for the generated cover]
+     img:"images/cover.jpg"   an image for the cover (optional; without it the site draws a cover from c)
+     b:"A paragraph about the project"   r:"Your role"   tl:"Tools used"   (all optional)
+     yt:"VIDEO_ID"   a YouTube link or id: the project then shows the video player in place of the cover (optional)
+   The works below are SAMPLES so the site looks complete. Replace them with your own, or delete them all. */
 
-/* ---- Edit your work here ---- */
+const SITE={name:"Dhawal Themaskar",email:"digidope4@gmail.com",
+social:[["Instagram","https://www.instagram.com/dy7nm/"],["LinkedIn","https://www.linkedin.com/in/dhawal-themaskar-6683aa309"],["Behance","https://www.behance.net/dhawalthemaskar1"]]};
+
 const D={
-motion:{n:"Motion design",r:"Concept, design, animation",s:["Logo animation","Explainers","Title sequences"],d:"Logos, ideas and stories that move with intent, built in After Effects and Cinema 4D."},
-brand:{n:"Branding",r:"Strategy, identity, guidelines",s:["Identity systems","Logo design","Packaging"],d:"Names, marks and the rules that keep them consistent, from first sketch to guidelines your team will use."},
-graphic:{n:"Graphic design",r:"Art direction, layout, production",s:["Posters","Editorial","Social creative"],d:"Print and screen layouts with a clear point of view: posters, magazines and campaign graphics."},
-video:{n:"Video production",r:"Direction, shoot, edit, colour",s:["Brand films","Music videos","Reels"],d:"Concept, shoot and edit in one place. Scripting, direction, cutting, colour and sound, ready to publish."}};
+motion:{n:"Motion design",r:"Concept, design, animation",d:"Logos, ideas and stories that move with intent, built in After Effects and Cinema 4D."},
+brand:{n:"Branding",r:"Strategy, identity, guidelines",d:"Names, marks and the rules that keep them consistent, from first sketch to guidelines your team will use."},
+graphic:{n:"Graphic design",r:"Art direction, layout, production",d:"Print and screen layouts with a clear point of view: posters, magazines and campaign graphics."},
+video:{n:"Video production",r:"Direction, shoot, edit, colour",d:"Concept, shoot and edit in one place. Scripting, direction, cutting, colour and sound, ready to publish."}
+};
+
 const P=[
-{t:"Blue Mokai",y:2026,k:"brand",s:"Identity systems",c:["#491D1D","#C94455","#F1E4C2"],wide:1,
- b:"A brand identity and launch campaign that reimagines an Indian specialty coffee roaster for the US market. Four coffees, five hills and one cat on every bag.",
- tl:"Illustrator",r:"Brand identity, packaging, campaign design",
- note:"A student concept for a design competition. Blue Mokai is a fictional brand and is not affiliated with Blue Tokai Coffee Roasters or any brand named in the deck.",
- img:"images/blue-mokai/p35.webp",
- book:Array.from({length:43},(_,i)=>"images/blue-mokai/p"+String(i+1).padStart(2,"0")+".webp"),
- pdf:"docs/blue-mokai-brand-campaign.pdf",
- pt:{1:"Cover",2:"Project disclaimer",3:"Contents",4:"Part 1, Brand identity",13:"Part 2, Visual identity",32:"Part 3, Brand in action",37:"Part 4, Brand online",43:"Thank you"},
- toc:[["Brand identity",[["Introduction",5],["Our story",6],["Our mission",7],["Our beliefs",8],["Our vision",9],["Personality and voice",10],["Target audience",11],["Competitors",12]]],
-  ["Visual identity",[["Moodboard",14],["Logo and clearspace",15],["Logo misuse",16],["Logo use",17],["Color palette",18],["Typography",19],["Typography guidelines",20],["Packaging",21],["Back labels",22],["Pouch dimensions",23],["Flavors",24],["Label system",25],["Origin and traceability",26],["Photography style",27],["Art direction",28],["Icons and doodles",29],["Patterns",30],["Pattern usage",31]]],
-  ["Brand in action",[["Mockup showcase",33],["Daybreak House Blend",34],["Heartwood Estate",35],["Estate Light",36]]],
-  ["Brand online",[["Instagram grid",38],["Story templates",39],["Carousel",40],["Ad set",41],["Launch email",42]]]],
- rows:[["The brief","Take an Indian specialty coffee roaster to American customers. The deck covers the whole job: the brand story and voice, a visual identity and packaging system, and an integrated campaign across social, ads and email."],
-  ["The approach","The idea is to brew slowly. The voice talks like a host and names the place, so every bag is printed with the hill its coffee came from, and Mokai, the estate cat, sits on each one. A condensed display face, a handwritten script and a palette of aubergine, pale blue, cream and brown tie four coffees into one family, and a coded label system tells them apart on the shelf."],
-  ["What’s inside","Forty-three pages in four parts. Brand identity: story, mission, beliefs, voice, audience and competitors. Visual identity: logo, color, type, packaging, labels, photography, icons and patterns. Brand in action: mockups of the coffees on shelf and in hand. Brand online: an Instagram grid, story templates, a carousel, an ad set and a launch email."]]}];
-
-/* ---- Project pages: the brief, approach and result for a work, in the same order as P. Works with their own `rows` (like Blue Mokai) can leave this empty. ----
-   Add one entry per work, for example:  ["The brief...","The approach...","The result..."], */
-const X=[];
-
-/* ---- Gallery captions for the three gallery images on a project page ---- */
-const G={motion:["Opening frame","Mid-animation","Final lockup"],brand:["Primary mark","Colour and type","In use"],graphic:["Full layout","Detail","In context"],video:["Opening shot","Grade test","Final frame"]};
+{t:"Short video",k:"video",y:2026,c:["#0B0B10","#2433FF","#ffffff"],yt:"qrDDkRMbIgk",b:"A short video, playing here from YouTube."},
+{t:"Opening titles",k:"motion",y:2026,c:["#2433FF","#FFC21A","#ffffff"],sample:1},
+{t:"Identity system",k:"brand",y:2026,c:["#0B0B10","#FF4F81","#FFC21A"],sample:1},
+{t:"Launch film",k:"video",y:2026,c:["#14213D","#FFC21A","#ffffff"],sample:1},
+{t:"Poster series",k:"graphic",y:2025,c:["#FFC21A","#0B0B10","#ffffff"],sample:1},
+{t:"Logo animation",k:"motion",y:2025,c:["#7B5CFF","#FFB347","#ffffff"],sample:1},
+{t:"Packaging range",k:"brand",y:2025,c:["#491D1D","#C94455","#F1E4C2"],sample:1},
+{t:"Campaign teaser",k:"video",y:2025,c:["#0F2A44","#6FA6D8","#FFC21A"],sample:1},
+{t:"Editorial layout",k:"graphic",y:2025,c:["#E8E8F0","#2433FF","#0B0B10"],sample:1},
+{t:"Explainer film",k:"motion",y:2024,c:["#1D2A33","#6FA6D8","#F1E4C2"],sample:1},
+{t:"Visual guidelines",k:"brand",y:2024,c:["#FF4F81","#0B0B10","#ffffff"],sample:1},
+{t:"Brand film",k:"video",y:2024,c:["#3B4A22","#F1E4C2","#C94455"],sample:1},
+{t:"Social toolkit",k:"graphic",y:2024,c:["#C9CCE0","#2433FF","#0B0B10"],sample:1}
+];

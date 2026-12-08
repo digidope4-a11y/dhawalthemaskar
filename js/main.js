@@ -1,207 +1,332 @@
-/* main.js: layout code (covers, filters, project pages, hero, routing). Content lives in content.js. */
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s);
+const root=document.documentElement;
+const mq=matchMedia('(prefers-reduced-motion: reduce)');
+let RM=mq.matches;
+root.classList.toggle('rm',RM);
+const TAU=Math.PI*2;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const slug=t=>String(t).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'work';
+const dn=k=>(D[k]&&D[k].n)||k;
+const wrapA=a=>a-Math.round(a/TAU)*TAU;
 
-/* ---- Generative covers (swap for real stills or video posters) ---- */
-const art=(p,i,n=0)=>{const src=n?(p.gal||[])[n-1]:p.img;if(src)return`<img src="${src}" alt="${p.t}" loading="lazy">`;const[b,a,c]=p.c,s=i*37%100,v=p.k=="video";let g;
-if(p.k=="motion")g=`<circle cx="${130+s}" cy="190" r="120" fill="${a}"/><circle cx="${270-s/2}" cy="300" r="80" fill="none" stroke="${c}" stroke-width="14"/>`+[0,1,2,3,4].map(n=>`<rect x="${50+n*70}" y="${440-n*28}" width="16" height="16" transform="rotate(45 ${58+n*70} ${448-n*28})" fill="${c}"/>`).join("");
-else if(p.k=="brand")g=`<rect x="70" y="110" width="260" height="260" rx="${s%2?130:30}" fill="${a}"/><text x="200" y="318" text-anchor="middle" font-size="230" font-weight="800" fill="${c}">${p.t[0]}</text>`;
-else if(p.k=="graphic")g=`<text transform="translate(70 470) rotate(-90)" font-size="130" font-weight="800" textLength="400" lengthAdjust="spacingAndGlyphs" fill="${a}">${p.t.split(" ")[0]}</text><circle cx="290" cy="130" r="${50+s/3}" fill="${c}"/><rect x="250" y="270" width="110" height="14" fill="${a}"/><rect x="250" y="300" width="70" height="14" fill="${a}"/>`;
-else g=`<circle cx="560" cy="170" r="150" fill="${a}"/><rect width="800" height="46" fill="#000" opacity=".8"/><rect y="454" width="800" height="46" fill="#000" opacity=".8"/><path d="M372 215l70 40-70 40z" fill="${c}"/><text x="30" y="438" font-size="24" fill="${c}">00:0${i%9}:12</text><rect x="30" y="476" width="740" height="3" fill="${c}" opacity=".4"/><rect x="${60+s*6}" y="468" width="3" height="19" fill="#FFC21A"/>`;
-return`<svg viewBox="0 0 ${v?800:400} 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Cover art for ${p.t}"><rect width="${v?800:400}" height="500" fill="${b}"/>${g}</svg>`};
-const slug=p=>p.t.toLowerCase().replace(/&amp;/g,"and").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-const wide=p=>p.k=="video"||!!p.wide;
-const tile=(p,i)=>{const c=p.book?"v b":wide(p)?"v":"";return`<li${c?` class="${c}"`:""}><a class="tile" href="#p-${slug(p)}"><span class="art" style="background:${p.c[0]}">${art(p,i)}</span><span class="cap"><span class="ti">${p.t}</span><span>${p.s}, ${p.y}</span></span></a></li>`};
+/* data */
+const seen={};
+const yid=s=>{const m=String(s).match(/(?:shorts\/|watch\?v=|youtu\.be\/|embed\/)([\w-]{11})/);return m?m[1]:String(s).trim()};
+P.forEach((p,i)=>{if(p.yt)p.yt=yid(p.yt);p.i=i;const s=slug(p.t);seen[s]=(seen[s]||0)+1;p.s=seen[s]>1?s+'-'+seen[s]:s;if(!p.c)p.c=['#2433FF','#FFC21A','#ffffff'];});
 
-const page=i=>{const p=P[i],x=X[i]||[],d=D[p.k],g=G[p.k],q=P[(i+1)%P.length],fg=(c,n,k)=>`<figure class="${c}"><span class="art" style="background:${p.c[0]}">${art(p,i+n,n)}</span><figcaption>${g[k]}</figcaption></figure>`,
-rows=(p.rows||[["The brief",x[0]],["The approach",x[1]],["The result",x[2]]]).map(([h,t])=>`<div class="ed"><h3>${h}</h3><p>${t}</p></div>`);
-return`<section class="sec" style="padding-top:clamp(1rem,3vw,2rem)"><a class="back" href="#work">Back to works</a><h1 class="pj-h">${p.t}</h1>${p.book?bookHTML(p):`<span class="art pj-cover" style="background:${p.c[0]}">${art(p,i)}</span>`}
-<dl class="facts"><div><dt>Discipline</dt><dd>${d.n}</dd></div><div><dt>Category</dt><dd>${p.s}</dd></div><div><dt>Year</dt><dd>${p.y}</dd></div><div><dt>Role</dt><dd>${p.r||d.r}</dd></div><div><dt>Tools</dt><dd>${p.tl}</dd></div></dl>
-${p.note?`<p class="note">${p.note}</p>`:""}<p class="intro">${p.b}</p>
-${p.book?rows.join(""):rows.slice(0,2).join("")+`<div class="gal">${fg("w",1,0)}${fg("h",2,1)}${fg("h",3,2)}</div>`+rows.slice(2).join("")}
-${P.length>1?`<a class="nx" href="#p-${slug(q)}"><span>Next project</span><b>${q.t}</b></a>`:""}</section>`};
+/* generated covers (used until you add your own images with img:"...") */
+function cover(p){
+  if(p.img)return `<img src="${esc(p.img)}" alt="" loading="lazy" decoding="async">`;
+  const [a,b,c]=p.c,k=p.k,ini=esc((p.t||'?').charAt(0).toUpperCase());
+  let g='';
+  if(k==='motion'){
+    for(let r=0;r<6;r++)g+=`<circle cx="${150+r*14}" cy="${250-r*12}" r="${175-r*28}" fill="none" stroke="${b}" stroke-width="${r%2?3:10}"/>`;
+    g+=`<circle cx="305" cy="140" r="32" fill="${c}"/>`;
+  }else if(k==='brand'){
+    for(let i=0;i<12;i++){const x=34+(i%3)*112,y=40+Math.floor(i/3)*108;
+      g+=`<rect x="${x}" y="${y}" width="100" height="94" rx="16" fill="${i===4?b:c}" opacity="${i===4?1:.1+(i%3)*.04}"/>`;}
+    g+=`<text x="${34+112+50}" y="${40+108+72}" text-anchor="middle" font-size="84" font-weight="800" fill="${c}" style="font-family:inherit">${ini}</text>`;
+  }else if(k==='graphic'){
+    g+=`<circle cx="262" cy="170" r="122" fill="${b}"/><rect x="36" y="236" width="210" height="190" fill="${c}"/>`
+     +`<rect x="36" y="40" width="96" height="14" fill="${c}"/><rect x="36" y="64" width="60" height="14" fill="${c}"/>`
+     +`<text x="36" y="474" font-size="38" font-weight="800" fill="${b}" style="font-family:inherit;letter-spacing:-1px">${esc(p.t)}</text>`;
+  }else{
+    g+=`<circle cx="200" cy="250" r="150" fill="${b}"/><rect y="300" width="400" height="200" fill="${a}" opacity=".9"/>`
+     +`<path d="M176 212 L240 250 L176 288Z" fill="${c}"/>`
+     +`<rect width="400" height="62" fill="#000" opacity=".85"/><rect y="438" width="400" height="62" fill="#000" opacity=".85"/>`
+     +`<text x="24" y="474" font-size="15" fill="#fff" style="font-family:ui-monospace,monospace">00:00:12:08</text><circle cx="372" cy="470" r="6" fill="#ff3b3b"/>`;
+  }
+  return `<svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="500" fill="${a}"/>${g}</svg>`;
+}
 
-/* ---- Work filter ---- */
-const $=s=>document.querySelector(s),S={d:"all",s:null};
-function render(focus){
-const L=P.map((p,i)=>[p,i]).filter(([p])=>(S.d=="all"||p.k==S.d)&&(!S.s||p.s==S.s)),solo=P.length<2;
-$("#fl").style.display=$("#sl").style.display=solo?"none":"";$("#v-work").classList.toggle("solo",solo);$("#cnt").hidden=solo;
-$(".lede").textContent=solo?"Select a project to read the full story.":"Filter by discipline, then by category. Select a project to read the full story.";
-$("#fl").innerHTML=[["all","All works",P.length],...Object.keys(D).filter(k=>P.some(p=>p.k==k)).map(k=>[k,D[k].n,P.filter(p=>p.k==k).length])].map(([k,n,c])=>`<button data-f="${k}" aria-pressed="${S.d==k}">${n}<sup>${c}</sup></button>`).join("");
-$("#sl").innerHTML=S.d=="all"?"":["",...D[S.d].s].map(s=>`<button data-s="${s}" aria-pressed="${(S.s||"")==s}">${s||"All "+D[S.d].n.toLowerCase()}</button>`).join("");
-$("#gr").innerHTML=L.map(([p,i])=>tile(p,i)).join("");
-$("#cnt").textContent=`Showing ${L.length} of ${P.length} projects`;
-if(focus){const e=$(focus);e&&e.focus({preventScroll:true})}}
+/* refs */
+const hero=$('#home'),stage=$('#stage'),objw=stage.querySelector('.objw'),obj=$('#obj'),trail=$('#trail');
+const zgBtn=$('#zg'),ld=$('#ld'),dl=$('#pj'),pg=$('#pg'),wk=$('#wk'),grid=$('#grid'),tg=$('.tg');
+let view='home',curHash='';
 
-$("#dc").innerHTML=Object.keys(D).map(k=>`<div class="row"><h3>${D[k].n}</h3><div><p>${D[k].d}</p><p>${D[k].s.join(", ")}</p></div>${P.some(p=>p.k==k)?`<a href="#work" data-f="${k}">See ${D[k].n.toLowerCase()} work</a>`:""}</div>`).join("");
-document.addEventListener("click",e=>{
-const f=e.target.closest("[data-f]"),s=e.target.closest("[data-s]");
-if(f){S.d=f.dataset.f;S.s=null;render(f.matches("button")?`[data-f="${S.d}"]`:"")}
-else if(s){S.s=s.dataset.s||null;render(`[data-s="${s.dataset.s}"]`)}});
-render();
+/* the centrepiece: a stacked, extruded letter */
+const LAYERS=44,STEP=2.2;
+for(let i=0;i<LAYERS;i++){
+  const b=document.createElement('b'),f=i/(LAYERS-1);
+  b.textContent='D';
+  b.style.setProperty('--z',((i-(LAYERS-1)/2)*STEP)+'px');
+  b.style.color=i===LAYERS-1?'hsl(235 100% 68%)':`hsl(235 90% ${24+f*30}%)`;
+  obj.appendChild(b);
+}
 
-/* ---- Hero: a playhead follows the pointer and swells the name in weight. It sweeps across once when the page opens. ---- */
-const RM=matchMedia("(prefers-reduced-motion:reduce)").matches,f2=n=>String(n).padStart(2,"0"),plain=s=>s.replace(/&amp;/g,"&");
-const hero=$("#top"),nm=$("#nm"),ph=$("#ph"),tc=$("#tc"),Ls=[...nm.querySelectorAll(".l")];
-$("#hn").innerHTML=Object.keys(D).map(k=>P.some(p=>p.k==k)?`<a href="#work" data-f="${k}">${D[k].n}</a>`:`<span>${D[k].n}</span>`).join("");
-let cur=RM?.5:0,tgt=.5,intro=!RM,t0=0,raf=0;
-function draw(){const W=nm.clientWidth;if(!W)return;const x=cur*W,R=W*.3;ph.style.transform=`translateX(${x}px)`;
-Ls.forEach(l=>{const c=l.offsetLeft-nm.offsetLeft+l.offsetWidth/2,e=1-Math.min(1,Math.abs(c-x)/R);l.style.fontWeight=Math.round(200+600*e*e*(3-2*e))});
-const t=Math.max(0,Math.min(1,cur))*10;tc.textContent=`00:${f2(Math.floor(t))}:${f2(Math.floor(t%1*24))}`}
-function tick(now){raf=0;
-if(intro){t0=t0||now;const p=Math.min(1,(now-t0)/2400);cur=-.05+1.1*(p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2);if(p==1)intro=false}
-else{cur+=(tgt-cur)*(RM?1:.08);if(Math.abs(tgt-cur)<.0005)cur=tgt}
-draw();if(intro||cur!=tgt)raf=requestAnimationFrame(tick)}
-const go=()=>{if(!raf)raf=requestAnimationFrame(tick)};
-hero.addEventListener("pointermove",e=>{const r=nm.getBoundingClientRect();tgt=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));go()});
-addEventListener("resize",draw);
-const heroReset=()=>{intro=!RM;t0=0;cur=RM?.5:0;draw();go()};
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
+/* static content */
+$('#mail').textContent=SITE.email;$('#mail').href='mailto:'+SITE.email;
+$('#soc').innerHTML=SITE.social.map(([n,u])=>u&&u!=='#'?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`:`<span title="Add the link in js/content.js">${esc(n)}</span>`).join('');
+grid.innerHTML=P.map((p,n)=>`<a class="gc" href="#/w/${p.s}" data-k="${esc(p.k)}" style="--i:${n}"><span class="cv">${cover(p)}</span><span class="cp"><span>${esc(p.t)}</span><span>${p.y||''}</span></span><span class="ck">${esc(dn(p.k))}</span></a>`).join('');
+$('#dc').innerHTML=Object.keys(D).map((k,i)=>`<div class="disc"><span class="n">0${i+1}</span><h3>${esc(D[k].n)}</h3><p class="r">${esc(D[k].r)}</p><p>${esc(D[k].d)}</p></div>`).join('');
 
-/* ---- Flip book: a work with a "book" list of page images gets a page-turning book on its project page. ---- */
-const bookNames=p=>{const n={...p.pt};(p.toc||[]).forEach(([,l])=>l.forEach(([t,k])=>n[k]=t));return n};
-function bookHTML(p){
-const B=p.book,S=Math.ceil(B.length/2),nm=bookNames(p),max=B.length%2?S-1:S;
-const face=(n,c)=>n>B.length?"":`<div class="fc ${c}"><img data-src="${B[n-1]}" alt="Page ${n}${nm[n]?": "+nm[n]:""}" draggable="false"></div>`;
-const toc=(p.toc||[]).map(([h,l])=>`<div${l.length>10?' class="w"':""}><h3>${h}</h3><ul>${l.map(([t,n])=>`<li><button type="button" data-pg="${n}"><span>${t}</span><span>${n}</span></button></li>`).join("")}</ul></div>`).join("");
-return`<div class="bkw"><div class="bk" id="bk" tabindex="0" role="group" aria-roledescription="flip book" aria-label="${plain(p.t)}, ${B.length} pages. Use the arrow keys to turn pages."><div class="bki" id="bki">${Array.from({length:S},(_,i)=>`<div class="sh">${face(2*i+1,"f")}${face(2*i+2,"b")}</div>`).join("")}</div></div>
-<div class="bkc bkm"><button class="bb" id="bkp" type="button">Previous</button><button class="bb pri" id="bkx" type="button">Next</button><p class="bkl" id="bkl" aria-live="polite"></p><button class="bb" id="bkz" type="button">Enlarge</button>${p.pdf?`<a class="bb" href="${p.pdf}" download>Download PDF</a>`:""}</div>
-<p class="mnote" id="bkn" hidden>Page-turn animation is off because this device has Reduce motion turned on. <button type="button">Play the animation anyway</button></p>
-<input class="bks bkm" id="bks" type="range" min="0" max="${max}" value="0" aria-label="Turn to a spread">
-${toc?`<nav class="toc bkm" aria-label="Jump to a page">${toc}</nav>`:""}
-<dialog class="zm" id="bkd" aria-label="Enlarged pages"><button class="zx" type="button" data-close>Close</button><div class="zi" id="bkq"></div></dialog></div>`}
-function initBook(p,open){
-let rm=RM;
-const B=p.book,N=B.length,S=Math.ceil(N/2),even=N%2==0,MAX=even?S:S-1,nm=bookNames(p),alt=n=>`Page ${n}${nm[n]?": "+nm[n]:""}`;
-const bk=$("#bk"),bki=$("#bki"),sh=[...bki.children],prev=$("#bkp"),next=$("#bkx"),lab=$("#bkl"),sl=$("#bks"),dlg=$("#bkd"),zi=$("#bkq"),tocb=[...document.querySelectorAll(".toc button")];
-const mq=matchMedia("(max-width:40rem)");
-/* cur = spread on show (0 is the closed cover). On a phone one page shows at a time: pg is that page, and the spread is floor(pg/2). */
-let cur=0,pg=1,one=mq.matches,tok=0;
-const spread=c=>c==0?[1]:[2*c,2*c+1].filter(n=>n<=N);
-const warm=(a=cur,z=cur)=>{for(let j=Math.max(0,Math.min(a,z)-2);j<=Math.min(S-1,Math.max(a,z)+2);j++)sh[j].querySelectorAll("img[data-src]").forEach(im=>{im.src=im.dataset.src;im.removeAttribute("data-src");im.decode().catch(()=>{})})};
-const settle=()=>sh.forEach((s,i)=>{s.style.zIndex=i<cur?i+1:S-i;s.style.transitionDelay="0ms"});
-function paint(){
-sh.forEach((s,i)=>{s.classList.toggle("tn",i<cur);s.classList.toggle("cr",i===cur);s.classList.toggle("cl",i===cur-1)});
-bki.classList.toggle("shut",!one&&cur==0);bki.classList.toggle("last",!one&&even&&cur==S);bki.classList.toggle("rt",one&&pg%2==1);
-const pp=spread(cur);
-lab.textContent=one?(pg==1?"Cover":`Page ${pg} of ${N}`):cur==0?"Cover":pp.length>1?`Pages ${pp[0]} and ${pp[1]} of ${N}`:`Page ${pp[0]} of ${N}`;
-prev.disabled=one?pg==1:cur==0;next.disabled=one?pg==N:cur==MAX;
-sl.min=0;sl.max=one?N-1:MAX;sl.value=one?pg-1:cur;sl.setAttribute("aria-label",one?"Turn to a page":"Turn to a spread");sl.setAttribute("aria-valuetext",lab.textContent);
-tocb.forEach(b=>(one?+b.dataset.pg===pg:Math.floor(+b.dataset.pg/2)===cur)?b.setAttribute("aria-current","true"):b.removeAttribute("aria-current"))}
-/* turn to spread n (and, on a phone, show page q). Several spreads at once riffle one after another. */
-/* Paper: a sheet is cut into thin strips hinged to each other, so it can bend. It is built only while a sheet moves, lifts under the pointer or is dragged. */
-const rigs=new Map(),cs=document.createElement("div");cs.className="cs";bki.appendChild(cs);
-const BEND=52,rad=Math.PI/180,ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;let raf=0,lt=0,drag=null,hov=null,wasAnim=false;
-function mkRig(i,n,rest){const W=bki.offsetWidth/2,w=W/n,f=B[2*i],b=B[2*i+1],bg=(s,j)=>s?`background-image:url('${s}');background-size:${n*100}% 100%;background-position:${n>1?j/(n-1)*100:0}% 0`:"";
-let h="",e="";for(let k=0;k<n;k++){h+=`<div class="st" style="left:${k?w:0}px;width:${w+.8}px"><div class="fa" style="${bg(f,k)}">${k?"":'<b class="gt"></b>'}<i></i></div><div class="fb" style="${bg(b,n-1-k)}">${k?"":'<b class="gt"></b>'}<i></i></div>`;e+="</div>"}
-const el=document.createElement("div");el.className="rg";el.innerHTML=h+e;bki.appendChild(el);
-return{i,el,st:[...el.querySelectorAll(".st")],n,w,a:rest,rest,mode:"pose",A0:rest,A1:rest,t0:0,D:1,bend:0,gam:1,pa:rest,pb:0,pg:1,drop:false,dg:false}}
-const kick=()=>{if(!raf){lt=0;raf=requestAnimationFrame(rigTick)}};
-/* a sheet held in a pose (lifted under the pointer, or dragged); null while it is being turned */
-function hold(i,rest){let r=rigs.get(i);if(r){if(r.mode=="anim")return null;r.drop=false;return r}
-const s=sh[i];s.style.transition="none";s.style.visibility="hidden";r=mkRig(i,14,rest);r.el.style.zIndex=290;rigs.set(i,r);return r}
-const relax=r=>{if(r.mode=="pose"&&r!==(drag&&drag.r)){r.pa=r.rest;r.pb=0;r.pg=1;r.drop=true;kick()}};
-const relaxAll=ex=>rigs.forEach(r=>{if(r!==ex)relax(r)});
-function flip(i,dir,delay,D,n){const s=sh[i],A=dir>0?-180:0;let r=rigs.get(i);
-s.style.transition="none";s.style.visibility="hidden";
-if(r){r.mode="anim";r.drop=false;r.dg=false;r.A0=r.a;r.A1=A;r.D=Math.max(300,D*Math.abs(A-r.a)/180)}else{r=mkRig(i,n,dir>0?0:-180);r.mode="anim";r.A1=A;r.D=D;rigs.set(i,r)}
-r.t0=performance.now()+delay;r.el.style.zIndex=300+Math.max(0,8-delay/100|0);kick()}
-function endRig(r){r.el.remove();rigs.delete(r.i);const s=sh[r.i];s.style.zIndex=r.i<cur?r.i+1:S-r.i;s.style.visibility="";requestAnimationFrame(()=>{if(!rigs.has(r.i))s.style.transition=""})}
-function rigTick(now){const dt=Math.min(50,now-(lt||now));lt=now;let lead=null,moving=false,anim=false;
-for(const r of [...rigs.values()]){let a0,lift,settled=false;
-if(r.mode=="anim"){anim=true;moving=true;if(now<r.t0){lead=lead||r;continue}
-const p=Math.min(1,(now-r.t0)/r.D),sg=Math.min(1,Math.max(0,-(a0=r.A0+(r.A1-r.A0)*ease(p))/180)),dir=r.A1<r.A0?-1:1;r.a=a0;
-r.bend+=(dir*BEND*Math.sin(Math.PI*sg)-r.bend)*(1-Math.exp(-dt/70));r.bend*=Math.min(1,(1-p)*8);r.gam+=(1-r.gam)*(1-Math.exp(-dt/120));
-lift=Math.pow(Math.sin(Math.PI*sg),.7);r.fin=p>=1}
-else{const k=1-Math.exp(-dt/(r.dg?45:110));r.a+=(r.pa-r.a)*k;r.bend+=(r.pb-r.bend)*k;r.gam+=(r.pg-r.gam)*k;a0=r.a;
-if(Math.abs(r.pa-r.a)>.05||Math.abs(r.pb-r.bend)>.05||Math.abs(r.pg-r.gam)>.01)moving=true;
-settled=r.drop&&Math.abs(r.a-r.rest)<.4&&Math.abs(r.bend)<.4}
-let prev=0,x=0,last=a0;
-r.st.forEach((el,k)=>{const ak=Math.max(-180,Math.min(0,a0+r.bend*Math.pow(k/r.n,r.gam)));el.style.transform=`rotateY(${(ak-prev).toFixed(2)}deg)`;prev=ak;last=ak;x+=r.w*Math.cos(ak*rad);el.style.setProperty("--d",(.55*Math.pow(1-Math.abs(Math.cos(ak*rad)),1.3)).toFixed(3))});
-r.x=x/(r.n*r.w)*50+50;r.lift=lift!=null?lift:.8*Math.min(1,Math.abs(last-r.rest)/60);lead=lead||r;
-if(r.mode=="anim"?r.fin:settled)endRig(r)}
-if(lead&&lead.x!=null){const x=lead.x,o=(.42*lead.lift).toFixed(3),o3=(o*.3).toFixed(3);
-cs.style.background=x>50?`linear-gradient(90deg,transparent 46%,rgba(0,0,0,${o}) 50%,rgba(0,0,0,${o3}) ${x}%,transparent ${x+4}%)`:`linear-gradient(90deg,transparent ${x-4}%,rgba(0,0,0,${o3}) ${x}%,rgba(0,0,0,${o}) 50%,transparent 54%)`}
-bk.classList.toggle("busy",anim||!!drag);
-if(anim)wasAnim=true;
-if(moving)raf=requestAnimationFrame(rigTick);
-else{raf=0;lt=0;if(!rigs.size)cs.style.background="none";
-if(wasAnim){wasAnim=false;settle();if(hov)peekAt(hov.x,hov.y)}}}
-/* hover: near a page's outer edge the page that would turn lifts and curls up, like a flip book about to be turned */
-const geo=()=>{const r=bki.getBoundingClientRect();return{sx:r.left+r.width/2,W:r.width/2,t:r.top,b:r.bottom}};
-const avail=side=>side>0?cur<MAX:cur>0;
-const turning=()=>drag||[...rigs.values()].some(r=>r.mode=="anim");
-function peekAt(x,y){hov={x,y};if(one||rm||turning())return;
-const g=geo(),ux=(x-g.sx)/g.W,side=ux>0?1:-1,h=Math.min(1,Math.max(0,(Math.abs(ux)-.45)/.45));
-if(Math.abs(ux)>1||y<g.t||y>g.b||!avail(side)||h<.02){relaxAll();return}
-const r=hold(side>0?cur:cur-1,side>0?0:-180);if(!r)return;relaxAll(r);
-const e=h*h*(3-2*h);r.pa=side>0?-(2+15*e):-178+15*e;r.pb=side>0?-(8+50*e):8+50*e;r.pg=1.7;r.dg=false;kick()}
-/* drag: the page follows the pointer; let go past the middle, or flick, and it turns over, otherwise it falls back */
-function startDrag(e){const g=geo(),ux=(x0-g.sx)/g.W,side=ux>0?1:-1;if(Math.abs(ux)>1||!avail(side))return;
-const r=hold(side>0?cur:cur-1,side>0?0:-180);if(!r)return;relaxAll(r);
-drag={r,side,W:g.W,x:x0,af:side>0?0:-180};r.dg=true;try{bk.setPointerCapture(e.pointerId)}catch(_){}
-bk.classList.add("dg","busy")}
-function moveDrag(e){const d=drag,u=Math.max(-1,Math.min(1,d.side+(e.clientX-d.x)/d.W)),af=-Math.acos(u)/rad,t=-af/180,r=d.r;
-d.af=af;r.pa=af*(.6+.4*t*t);r.pb=af-r.pa;r.pg=1.5;kick()}
-function endDrag(){const d=drag,r=d.r,t=-d.af/180,a=vs[0],b=vs[vs.length-1],vx=a&&b?(b[0]-a[0])/Math.max(1,b[1]-a[1]):0;
-let done=d.side>0?t>.4||vx<-.4:t<.6||vx>.4;if(d.side>0&&vx>.4||d.side<0&&vx<-.4)done=false;
-drag=null;r.dg=false;bk.classList.remove("dg");if(done)go(cur+d.side);else{relax(r);kick()}}
-function go(n,q){n=Math.max(0,Math.min(MAX,n));if(q==null)q=n==0?1:2*n;q=Math.max(1,Math.min(N,q));
-if(n===cur){if(q!==pg){pg=q;bki.style.transitionDuration=rm?"0ms":".6s";paint()}return}
-const a=cur,steps=Math.abs(n-a);
-if(!rm&&steps<=4&&bki.offsetWidth){
-/* paper turn: each sheet bends as it swings; several at once ripple one after another */
-const D=steps>1?800:1000,gap=steps>1?140:0,strips=steps>1?10:14;
-cur=n;pg=q;bk.classList.add("busy");bki.style.transitionDuration=(D+(steps-1)*gap)+"ms";
-Array.from({length:steps},(_,k)=>n>a?a+k:a-1-k).forEach((i,k)=>flip(i,n>a?1:-1,k*gap,D,strips));
-relaxAll();paint();warm(a,n);return}
-[...rigs.values()].forEach(endRig);drag=null;
-const dur=rm?0:steps>1?600:900,gap=rm?0:steps>1?70:0;
-const order=Array.from({length:steps},(_,k)=>n>a?a+k:a-1-k);
-order.forEach((i,k)=>{const s=sh[i];s.style.transitionDuration=dur+"ms";s.style.transitionDelay=k*gap+"ms";s.style.zIndex=200+k;s.classList.add("mv");setTimeout(()=>s.classList.remove("mv"),k*gap+dur*.5)});
-bki.style.transitionDuration=dur+"ms";
-cur=n;pg=q;bk.classList.add("busy");paint();warm(a,n);
-const t=++tok;setTimeout(()=>{if(t===tok){settle();bk.classList.remove("busy")}},dur+steps*gap+80)}
-const to=q=>{q=Math.max(1,Math.min(N,q));go(Math.floor(q/2),q)};
-const step=d=>one?to(pg+d):go(cur+d);
-prev.onclick=()=>step(-1);next.onclick=()=>step(1);sl.oninput=()=>one?to(+sl.value+1):go(+sl.value);
-$("#bkz").onclick=()=>{zi.innerHTML=(one?[pg]:spread(cur)).map(n=>`<img src="${B[n-1]}" alt="${alt(n)}">`).join("");dlg.showModal()};
-dlg.addEventListener("click",e=>{if(e.target===dlg||e.target.closest("[data-close]"))dlg.close()});
-const toc=document.querySelector(".toc");
-if(toc)toc.addEventListener("click",e=>{const b=e.target.closest("[data-pg]");if(b){one?to(+b.dataset.pg):go(Math.floor(+b.dataset.pg/2));bk.scrollIntoView({block:"center",behavior:rm?"auto":"smooth"})}});
-bk.addEventListener("keydown",e=>{const d={ArrowRight:1,PageDown:1,ArrowLeft:-1,PageUp:-1}[e.key];if(d){e.preventDefault();step(d)}else if(e.key=="Home"){e.preventDefault();to(1)}else if(e.key=="End"){e.preventDefault();to(N)}});
-let x0=null,mv=0,vs=[];
-bk.addEventListener("pointerdown",e=>{if(e.button)return;x0=e.clientX;mv=0;vs=[[e.clientX,e.timeStamp]]});
-bk.addEventListener("pointermove",e=>{
-if(e.pointerType=="mouse")hov={x:e.clientX,y:e.clientY};
-if(x0!=null){mv=Math.max(mv,Math.abs(e.clientX-x0));vs.push([e.clientX,e.timeStamp]);if(vs.length>6)vs.shift();
-if(!drag&&!one&&!rm&&mv>8)startDrag(e);if(drag)moveDrag(e);return}
-if(e.pointerType=="mouse")peekAt(e.clientX,e.clientY)});
-bk.addEventListener("pointerup",e=>{if(x0==null)return;const d=e.clientX-x0;x0=null;
-if(drag){endDrag();return}
-if(Math.abs(d)>45)step(d<0?1:-1);
-else if(mv<10){const r=bk.getBoundingClientRect(),f=(e.clientX-r.left)/r.width;
-if(one)step(f<.35?-1:1);else step(cur==0?1:even&&cur==S?-1:f<.5?-1:1)}});
-bk.addEventListener("pointercancel",()=>{x0=null;if(drag){const r=drag.r;drag=null;r.dg=false;bk.classList.remove("dg");relax(r)}});
-bk.addEventListener("pointerleave",e=>{if(e.pointerType=="mouse"&&!drag){hov=null;relaxAll()}});
-mq.onchange=()=>{one=mq.matches;pg=cur==0?1:2*cur;bki.style.transitionDuration="0ms";paint()};
-settle();paint();warm();
-/* Show the book off once: when it scrolls into view it turns a few pages by itself. Touching it stops that. */
-const wrap=bk.closest(".bkw");let touched=!!open||rm,t0=0;
-const stop=()=>{touched=true;clearTimeout(t0)};
-["pointerdown","keydown","input"].forEach(ev=>wrap.addEventListener(ev,stop,true));
-const peek=k=>{if(touched||k>=3)return;step(1);t0=setTimeout(()=>peek(k+1),1500)};
-if(!touched)new IntersectionObserver(([e],io)=>{if(e.isIntersecting){io.disconnect();t0=setTimeout(()=>peek(0),700)}},{threshold:.6}).observe(bk);
-const mn=$("#bkn");if(rm&&mn){mn.hidden=false;mn.querySelector("button").onclick=()=>{rm=false;document.documentElement.classList.add("mo");mn.hidden=true;bk.focus({preventScroll:true})}}
-return{to}}
+/* filters */
+let F='all',list=P.slice();
+const have=[...new Set(P.map(p=>p.k))];
+const opts=[['all','All'],...have.map(k=>[k,dn(k)])];
+['hf','wf'].forEach(id=>{
+  const el=$('#'+id);
+  el.innerHTML=opts.length>2?opts.map(([k,n])=>`<button type="button" data-f="${esc(k)}" aria-pressed="${k===F}">${esc(n)}</button>`).join(''):'';
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setF(b.dataset.f)});
+});
+function setF(k){
+  F=k;list=k==='all'?P.slice():P.filter(p=>p.k===k);
+  document.querySelectorAll('.flt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===k));
+  grid.querySelectorAll('.gc').forEach(a=>a.hidden=k!=='all'&&a.dataset.k!==k);
+  $('#gnone').hidden=list.length>0;$('#gnone').textContent=P.length?'Nothing here yet.':'New work is on its way.';
+  build();
+}
 
-/* ---- Two views: home, and #work as its own page ---- */
-const base=document.title;let book=null;
-function route(){const[id,pn]=location.hash.slice(1).split("/"),pi=P.findIndex(p=>"p-"+slug(p)==id),w=id=="work",el=id&&document.getElementById(id),home=!w&&pi<0;
-$("#v-home").hidden=!home;document.body.classList.toggle("hm",home);$("#v-work").hidden=!w;$("#v-proj").hidden=pi<0;
-if(pi>=0){$("#v-proj").innerHTML=page(pi);if(P[pi].book)book=initBook(P[pi],+pn||0)}
-document.title=pi>=0?P[pi].t.replace(/&amp;/g,"&")+" | Dhawal":w?"Works | Dhawal":base;
-home?$("#nw").removeAttribute("aria-current"):$("#nw").setAttribute("aria-current","page");
-if(home)heroReset();
-if(home&&el)el.scrollIntoView();else scrollTo(0,0);
-if(pi>=0&&+pn&&P[pi].book){book.to(+pn);$("#bk").scrollIntoView({block:"center"})}}
-addEventListener("hashchange",route);
+/* helix of cards */
+let W,H,cw,ch,R,pitch,heroH,OZ=400,S=12;
+const DTH=TAU/7;
+let cards=[];
+function fit(){
+  const hb=tg.parentElement,cs=getComputedStyle(hb);
+  const avail=hb.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+  if(avail<=0)return;
+  tg.style.fontSize='100px';
+  const w=tg.getBoundingClientRect().width;
+  if(w>0)tg.style.fontSize=(100*avail/w*.996).toFixed(2)+'px';
+}
+const zLo=()=>-(R*.9+40);
+function size(){
+  W=innerWidth;H=innerHeight;const sm=W<700;
+  cw=sm?124:W<1100?160:188;ch=cw*1.25+28;
+  R=sm?W*.31:Math.min(W*.31,450);pitch=H*(sm?.25:.27);
+  OZ=zLo()-120;const sc=1300/(1300-OZ);
+  obj.style.setProperty('--fs',(Math.min(H*(sm?.42:.56),W*(sm?.85:.62))/sc)+'px');
+  objw.style.setProperty('--cw',cw+'px');objw.style.setProperty('--ch',ch+'px');
+  heroH=hero.offsetHeight;sizeTrail();fit();
+}
+function build(){
+  objw.querySelectorAll('.card').forEach(n=>n.remove());cards=[];
+  if(!list.length)return;
+  S=Math.max(12,list.length);
+  for(let j=0;j<S;j++){
+    const p=list[j%list.length],b=document.createElement('button');
+    b.type='button';b.className='card';b.tabIndex=-1;b.setAttribute('aria-label','Open '+p.t);
+    b.innerHTML=`<span class="cv">${cover(p)}</span><span class="cp"><span>${esc(p.t)}</span><span>${p.y||''}</span></span>`;
+    b.addEventListener('click',()=>{if(dragMoved)return;location.hash='#/w/'+p.s});
+    objw.appendChild(b);
+    cards.push({el:b,x:0,y:0,z:-420,vx:0,vy:0,vz:0,r:0,vr:0,pu:null});
+  }
+}
+
+/* zero gravity */
+let zg=false,wasZ=false,entered=false;
+const TOPF=()=>W<700?.36:.42;
+const yMin=()=>-H*TOPF()+ch/2+60,yMax=()=>H*(1-TOPF())*.82-ch/2;
+function setZ(on){
+  if(on===zg)return;zg=on;
+  root.classList.toggle('neg',on);zgBtn.setAttribute('aria-pressed',on);
+  if(on){
+    const bx=W/2-cw/2-8;
+    cards.forEach(c=>{
+      c.x=Math.max(-bx,Math.min(bx,c.x));c.y=Math.max(yMin(),Math.min(yMax(),c.y));c.z=Math.max(zLo(),Math.min(240,c.z));
+      c.vx=(Math.random()-.5)*170;c.vy=(Math.random()-.5)*140;c.vz=(Math.random()-.5)*90;c.vr=(Math.random()-.5)*.5;
+    });
+  }else wasZ=true;
+}
+zgBtn.addEventListener('click',()=>setZ(!zg));
+
+/* pointer, pixel trail */
+let px=.5,py=.5;
+const tc=trail.getContext('2d');
+let tw=0,th=0,dots=[],lastCell='',dirty=false;
+function sizeTrail(){const d=Math.min(devicePixelRatio||1,2);tw=innerWidth;th=innerHeight;trail.width=tw*d;trail.height=th*d;tc.setTransform(d,0,0,d,0,0);}
+const COLS=['#2433FF','#0B0B10','#FFC21A'];
+function addDot(e){
+  if(RM||view!=='home')return;
+  const g=16,cx=Math.floor(e.clientX/g),cy=Math.floor(e.clientY/g),key=cx+','+cy;
+  if(key===lastCell)return;lastCell=key;
+  dots.push({x:cx*g,y:cy*g,t:performance.now(),c:COLS[(Math.random()*COLS.length)|0]});
+  if(dots.length>90)dots.shift();
+}
+function drawTrail(now){
+  if(!dots.length){if(dirty){tc.clearRect(0,0,tw,th);dirty=false}return}
+  dirty=true;tc.clearRect(0,0,tw,th);
+  dots=dots.filter(d=>now-d.t<900);
+  for(const d of dots){const a=(now-d.t)/900,s=16-a*10;tc.globalAlpha=1-a;tc.fillStyle=d.c;tc.fillRect(d.x+(16-s)/2,d.y+(16-s)/2,s,s)}
+  tc.globalAlpha=1;
+}
+addEventListener('pointermove',e=>{px=e.clientX/innerWidth;py=e.clientY/innerHeight;addDot(e)},{passive:true});
+
+/* endless scroll input: wheel, touch or mouse drag, keyboard */
+let vs=0,vel=0,dragging=false,dragMoved=false,pid=null,psx=0,psy=0,lastY=0,samples=[];
+const stick=$('#stick');
+addEventListener('wheel',e=>{
+  if(view!=='home'||dl.open||e.ctrlKey)return;
+  const m=e.deltaMode===1?16:e.deltaMode===2?H:1;
+  vs+=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*m;
+},{passive:true});
+stick.addEventListener('pointerdown',e=>{
+  if(e.button>0||e.target.closest('.flt,.cue'))return;
+  dragging=true;dragMoved=false;pid=e.pointerId;psx=lastX=e.clientX;psy=lastY=e.clientY;vel=0;samples=[];
+});
+let lastX=0;
+stick.addEventListener('pointermove',e=>{
+  if(!dragging||e.pointerId!==pid)return;
+  if(!dragMoved){
+    if(Math.hypot(e.clientX-psx,e.clientY-psy)<8)return;
+    dragMoved=true;lastY=e.clientY;stick.classList.add('drag');
+    try{stick.setPointerCapture(pid)}catch(_){}
+    return;
+  }
+  const dy=lastY-e.clientY;lastY=e.clientY;
+  vs+=dy*1.15;
+  samples.push([e.timeStamp,dy*1.15]);
+  while(samples.length&&e.timeStamp-samples[0][0]>100)samples.shift();
+});
+function endDrag(e){
+  if(!dragging||(e&&e.pointerId!==pid))return;
+  dragging=false;stick.classList.remove('drag');
+  if(dragMoved&&samples.length>1){
+    const dt=(samples[samples.length-1][0]-samples[0][0])/1000;
+    if(dt>0)vel=Math.max(-5000,Math.min(5000,samples.reduce((a,s)=>a+s[1],0)/dt));
+  }
+}
+stick.addEventListener('pointerup',endDrag);
+stick.addEventListener('pointercancel',endDrag);
+addEventListener('keydown',e=>{
+  if(view!=='home'||dl.open||e.metaKey||e.ctrlKey||e.altKey)return;
+  const onBtn=e.target.closest&&e.target.closest('button,a,input,select,textarea'),st=H*.34;
+  let d=0;
+  if(e.key==='ArrowDown')d=st*.5;else if(e.key==='ArrowUp')d=-st*.5;
+  else if(e.key==='PageDown')d=st*1.5;else if(e.key==='PageUp')d=-st*1.5;
+  else if(e.key===' '&&!onBtn)d=e.shiftKey?-st*1.5:st*1.5;
+  if(d){vs+=d;e.preventDefault()}
+});
+
+/* main loop */
+let ox=0,oy=0,oz=0,sCur=0,drift=0,last=performance.now();
+function tick(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
+  if(view==='home'){
+    const fl=zg&&!RM;
+    /* object */
+    const k2=1-Math.exp(-dt*5);
+    if(fl){ox+=dt*1.15;oy+=dt*1.7;oz+=dt*.6}
+    else{
+      if(wasZ){ox=wrapA(ox);oy=wrapA(oy);oz=wrapA(oz);wasZ=false}
+      const w=RM?0:1;
+      const tx=(py-.5)*-.55+Math.sin(t*.45)*.1*w,ty=(px-.5)*.95+Math.sin(t*.6)*.35*w+Math.sin(sCur*.245)*1.1;
+      ox+=(tx-ox)*k2;oy+=(ty-oy)*k2;oz+=(0-oz)*k2;
+    }
+    obj.style.transform=`translateZ(${OZ}px) rotateX(${ox.toFixed(3)}rad) rotateY(${oy.toFixed(3)}rad) rotateZ(${oz.toFixed(3)}rad)`;
+    /* cards */
+    if(!RM)drift+=dt*.22;
+    /* endless scroll: input moves a virtual position that never runs out, in either direction */
+    if(!dragging&&!RM&&Math.abs(vel)>8){vs+=vel*dt;vel*=Math.exp(-dt*3.4)}else if(!dragging)vel=0;
+    const sT=vs/(H*.34)+drift;
+    sCur=RM?sT:sCur+(sT-sCur)*(1-Math.exp(-dt*(dragging?18:7)));
+    const tilt=RM?0:Math.max(-.14,Math.min(.14,(sT-sCur)*.07));
+    const k=1-Math.exp(-dt*(zg?3:entered?9:3.2));
+    const bx=W/2-cw/2-8,y0=yMin(),y1=yMax();
+    for(let j=0;j<cards.length;j++){
+      const c=cards[j];
+      const u=((((j-sCur)%S)+S)%S+S/2)%S-S/2,th=u*DTH;
+      const tx=R*Math.sin(th),ty=u*pitch-H*.02,tz=R*Math.cos(th)*.9-40,depth=(Math.cos(th)+1)/2;
+      if(entered&&c.pu!==null&&Math.abs(u-c.pu)>S/2){c.x=tx;c.y=ty;c.z=tz}
+      c.pu=u;
+      if(fl){
+        c.x+=c.vx*dt;c.y+=c.vy*dt;c.z+=c.vz*dt;c.r+=c.vr*dt;
+        if(c.x>bx){c.x=bx;c.vx=-Math.abs(c.vx)}else if(c.x<-bx){c.x=-bx;c.vx=Math.abs(c.vx)}
+        if(c.y>y1){c.y=y1;c.vy=-Math.abs(c.vy)}else if(c.y<y0){c.y=y0;c.vy=Math.abs(c.vy)}
+        if(c.z>240){c.z=240;c.vz=-Math.abs(c.vz)}else if(c.z<zLo()){c.z=zLo();c.vz=Math.abs(c.vz)}
+      }else if(entered||true){
+        if(entered){c.x+=(tx-c.x)*k;c.y+=(ty-c.y)*k;c.z+=(tz-c.z)*k;c.r+=(tilt-c.r)*k}
+      }
+      const o=!entered?0:zg?1:.72+.28*depth;
+      c.el.style.transform=`translate3d(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px,${c.z.toFixed(1)}px) rotateZ(${c.r.toFixed(3)}rad)`;
+      c.el.style.opacity=o.toFixed(2);
+      c.el.style.visibility=Math.abs(c.y)>H*.8?'hidden':'visible';
+    }
+    drawTrail(now);
+  }
+  requestAnimationFrame(tick);
+}
+
+/* project dialog and routing */
+function openP(p){
+  const L=list.includes(p)?list:P,li=L.indexOf(p),n=L[(li+1)%L.length],pr=L[(li-1+L.length)%L.length];
+  dl.innerHTML=`<button class="x" type="button">Close</button><div class="in">${p.yt?`<div class="cvb yt"><iframe src="https://www.youtube-nocookie.com/embed/${esc(p.yt)}?rel=0&playsinline=1" title="${esc(p.t)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`:`<div class="cvb">${cover(p)}</div>`}<div class="tx"><p class="mt">${esc(dn(p.k))}${p.y?' · '+p.y:''}</p><h2 id="pt">${esc(p.t)}</h2><p class="bd">${esc(p.b||(D[p.k]&&D[p.k].d)||'')}</p>`
+   +`<dl>${p.r||(D[p.k]&&D[p.k].r)?`<dt>Role</dt><dd>${esc(p.r||D[p.k].r)}</dd>`:''}${p.tl?`<dt>Tools</dt><dd>${esc(p.tl)}</dd>`:''}${p.y?`<dt>Year</dt><dd>${p.y}</dd>`:''}</dl>`
+   +(p.yt?`<p class="yl"><a href="https://www.youtube.com/shorts/${esc(p.yt)}" target="_blank" rel="noopener">Watch on YouTube ↗</a></p>`:'')
+   +(p.sample?`<p class="sm">Sample project. Replace it with your own work in js/content.js.</p>`:'')
+   +(L.length>1?`<div class="pn"><a href="#/w/${pr.s}">← Previous</a><a href="#/w/${n.s}">Next →</a></div>`:'')
+   +`</div></div>`;
+  if(!dl.open)dl.showModal();
+  dl.scrollTop=0;
+}
+function clearHash(){try{history.replaceState(null,'',location.pathname+location.search+curHash)}catch(e){}}
+const navA=Array.from(document.querySelectorAll('.top nav a'));
+const panes={home:hero,work:wk,page:pg};
+function setView(v){
+  if(v===view)return;
+  view=v;
+  for(const k in panes)panes[k].hidden=k!==v;
+  root.classList.toggle('hv',v==='home');
+  scrollTo({top:0,behavior:'instant'});
+  if(v==='home'){size();dots=[]}
+}
+function route(){
+  const h=location.hash,m=h.match(/^#\/w\/(.+)$/);
+  if(m){
+    const p=P.find(x=>x.s===decodeURIComponent(m[1]));
+    if(p)openP(p);else if(dl.open)dl.close();
+    return;
+  }
+  if(dl.open)dl.close();
+  curHash=h;
+  let cur='home',v='home';
+  if(h==='#/work'){cur='work';v='work'}
+  else if(h==='#/about'){cur='about';v='page'}
+  else if(h==='#/contact'){cur='contact';v='page'}
+  setView(v);
+  navA.forEach(a=>a.dataset.v===cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(cur==='contact')$('#contact').scrollIntoView({behavior:'instant'});
+  else if(cur!=='home')scrollTo({top:0,behavior:'instant'});
+}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href^="#/"]');
+  if(a&&a.getAttribute('href')===(location.hash||'#/')){e.preventDefault();route();if(a.getAttribute('href')==='#/'&&view==='home')scrollTo({top:0,behavior:'smooth'})}
+});
+dl.addEventListener('click',e=>{if(e.target===dl||e.target.closest('.x'))dl.close()});
+dl.addEventListener('close',()=>{dl.innerHTML='';if(/^#\/w\//.test(location.hash))clearHash()});
+addEventListener('keydown',e=>{
+  if(!dl.open)return;
+  const a=dl.querySelectorAll('.pn a');
+  if(e.key==='ArrowLeft'&&a[0])location.hash=a[0].getAttribute('href');
+  if(e.key==='ArrowRight'&&a[1])location.hash=a[1].getAttribute('href');
+});
+addEventListener('hashchange',route);
+
+/* reduced motion opt-in */
+const mo=$('#mo');
+function syncRM(){root.classList.toggle('rm',RM);mo.hidden=!(RM&&mq.matches)}
+mo.addEventListener('click',()=>{RM=false;root.classList.add('mo');syncRM()});
+mq.addEventListener&&mq.addEventListener('change',()=>{RM=mq.matches;syncRM()});
+syncRM();
+
+/* start */
+if(matchMedia('(pointer:coarse)').matches){const cu=$('.cue');if(cu&&cu.firstChild)cu.firstChild.textContent='Swipe to discover'}
+root.classList.add('hv');
+size();build();setF('all');
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(view==='home')size();else{W=innerWidth;H=innerHeight}},120)});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(view==='home')fit()});
+function reveal(){entered=true;root.classList.remove('lo')}
+if(RM){ld.classList.add('done');reveal()}
+else{
+  root.classList.add('lo');
+  let fired=false;
+  const open=()=>{if(fired)return;fired=true;ld.classList.add('go');setTimeout(reveal,350);setTimeout(()=>ld.classList.add('done'),1300)};
+  const ready=document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1400))]):Promise.resolve();
+  Promise.all([ready,new Promise(r=>setTimeout(r,1000))]).then(open);
+  setTimeout(open,2600);
+}
 route();
+requestAnimationFrame(tick);
+})();
