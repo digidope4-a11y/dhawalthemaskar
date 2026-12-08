@@ -6,7 +6,7 @@ A static site (no build step). Pushing to `main` deploys it to GitHub Pages thro
 
 ## Pages
 
-- `#/` home: the floating projects, with an endless scroll (wheel, drag, swipe or arrow keys) and a Zero gravity switch
+- `#/` home: the projects float in zero gravity around the big D. Hover one and it holds still, lifts, grows a little and leans toward your cursor; click to open it
 - `#/work` grid of all projects
 - `#/about` and `#/contact`
 - `#/w/<project>` a project opened over whichever page you were on

@@ -5,6 +5,8 @@
      img:"images/cover.jpg"   an image for the cover (optional; without it the site draws a cover from c)
      b:"A paragraph about the project"   r:"Your role"   tl:"Tools used"   (all optional)
      video:"videos/clip.mp4"   your own video file: the project then plays it in place of the cover (optional)
+     ch:[["Chapter name",4]]   chapters, as [name, first page number]; they appear as jump links in the side panel (optional, with pages)
+     pages:["images/p1.webp","images/p2.webp"]   a list of page images (for example the pages of a PDF): the project then shows them as a scroll-down case study (optional)
      yt:"VIDEO_ID"   a YouTube link or id, if you would rather embed from YouTube (optional)
    The works below are SAMPLES so the site looks complete. Replace them with your own, or delete them all. */
 
@@ -18,8 +20,10 @@ graphic:{n:"Graphic design",r:"Art direction, layout, production",d:"Print and s
 video:{n:"Video production",r:"Direction, shoot, edit, colour",d:"Concept, shoot and edit in one place. Scripting, direction, cutting, colour and sound, ready to publish."}
 };
 
+const BM=Array.from({length:43},(_,i)=>"images/blue-mokai/p"+String(i+1).padStart(2,"0")+".webp");
 const P=[
-{t:"Pyar+Tum: Music Video Edit",k:"video",y:2026,c:["#0B0B10","#2433FF","#ffffff"],img:"images/music-video-edit.jpg",video:"videos/music-video-edit.mp4",r:"Edit",b:"An experimental edit of Nanku’s “Pyar+Tum”, from his 2026 album Pyar N’ Stuff, made for Instagram as a tribute to the artist. It cuts between colour and black-and-white footage with on-screen lyrics, set to a song about someone so captivating they slip from your dreams into real life."},
+{t:"Pyar+Tum: Music Video Edit",k:"video",y:2026,c:["#0B0B10","#2433FF","#ffffff"],img:"images/pyar-tum-thumb.jpg",video:"videos/music-video-edit.mp4",r:"Edit",b:"An experimental edit of Nanku’s “Pyar+Tum”, from his 2026 album Pyar N’ Stuff, made for Instagram as a tribute to the artist. It cuts between colour and black-and-white footage with on-screen lyrics, set to a song about someone so captivating they slip from your dreams into real life."},
+{t:"Blue Mokai Brand Campaign",k:"brand",y:2026,c:["#171020","#9FBBE0","#F1E4C2"],img:"images/blue-mokai/thumb.jpg",pages:BM,ch:[["Brand identity",4],["Visual identity",13],["Brand in action",32],["Brand online",37]],r:"Brand identity, packaging, campaign",b:"A brand identity and integrated campaign for Blue Mokai, an Indian specialty coffee roaster adapted for the US market. Across 43 pages: brand story and voice, visual identity and packaging, mockups, and an online presence. A student concept for a design competition. Blue Mokai is a fictional brand, not affiliated with Blue Tokai Coffee Roasters."},
 {t:"Opening titles",k:"motion",y:2026,c:["#2433FF","#FFC21A","#ffffff"],sample:1},
 {t:"Identity system",k:"brand",y:2026,c:["#0B0B10","#FF4F81","#FFC21A"],sample:1},
 {t:"Launch film",k:"video",y:2026,c:["#14213D","#FFC21A","#ffffff"],sample:1},
