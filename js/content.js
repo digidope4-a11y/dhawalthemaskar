@@ -5,6 +5,8 @@
      img:"images/cover.jpg"   an image for the cover (optional; without it the site draws a cover from c)
      b:"A paragraph about the project"   r:"Your role"   tl:"Tools used"   (all optional)
      video:"videos/clip.mp4"   your own video file: the project then plays it in place of the cover (optional)
+     poster:"images/poster.jpg"   the picture shown before a video plays, if it should differ from img (optional)
+     wide:1   a wide (landscape) video: the project shows it full width, with the text underneath (optional)
      ch:[["Chapter name",4]]   chapters, as [name, first page number]; they appear as jump links in the side panel (optional, with pages)
      pages:["images/p1.webp","images/p2.webp"]   a list of page images (for example the pages of a PDF): the project then shows them as a scroll-down case study (optional)
      yt:"VIDEO_ID"   a YouTube link or id, if you would rather embed from YouTube (optional)
@@ -24,6 +26,7 @@ const BM=Array.from({length:43},(_,i)=>"images/blue-mokai/p"+String(i+1).padStar
 const P=[
 {t:"Pyar+Tum: Music Video Edit",k:"video",y:2026,c:["#0B0B10","#2433FF","#ffffff"],img:"images/pyar-tum-thumb.jpg",video:"videos/music-video-edit.mp4",r:"Edit",b:"An experimental edit of Nanku’s “Pyar+Tum”, from his 2026 album Pyar N’ Stuff, made for Instagram as a tribute to the artist. It cuts between colour and black-and-white footage with on-screen lyrics, set to a song about someone so captivating they slip from your dreams into real life."},
 {t:"Blue Mokai Brand Campaign",k:"brand",y:2026,c:["#171020","#9FBBE0","#F1E4C2"],img:"images/blue-mokai/thumb.jpg",pages:BM,ch:[["Brand identity",4],["Visual identity",13],["Brand in action",32],["Brand online",37]],r:"Brand identity, packaging, campaign",b:"A brand identity and integrated campaign for Blue Mokai, an Indian specialty coffee roaster adapted for the US market. Across 43 pages: brand story and voice, visual identity and packaging, mockups, and an online presence. A student concept for a design competition. Blue Mokai is a fictional brand, not affiliated with Blue Tokai Coffee Roasters."},
+{t:"Safebooks: Talking-Head Ads",k:"motion",y:2026,c:["#0A4FA8","#2D8CD9","#ffffff"],img:"images/safebooks-card.jpg",video:"videos/safebooks-ads.mp4",poster:"images/safebooks-poster.jpg",wide:1,r:"Talking-head ad creation, kinetic type, motion graphics",b:"Talking-head ads for Safebooks, an accounting firm, made for vertical feeds. In each one an on-camera speaker explains how the firm approaches outsourced accounting: learning a client’s processes, tools and workflows before any work begins, and how the two teams communicate. Animated captions, kinetic type on soft blue gradients and picture-in-picture frames carry the message on screen as well as in speech, and the reel closes on the Safebooks logo. It shows three of the ads side by side."},
 {t:"Opening titles",k:"motion",y:2026,c:["#2433FF","#FFC21A","#ffffff"],sample:1},
 {t:"Identity system",k:"brand",y:2026,c:["#0B0B10","#FF4F81","#FFC21A"],sample:1},
 {t:"Launch film",k:"video",y:2026,c:["#14213D","#FFC21A","#ffffff"],sample:1},
