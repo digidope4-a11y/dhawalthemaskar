@@ -19,7 +19,8 @@ Everything you change often is in `js/content.js`:
 - `D`: the four disciplines
 - `P`: your projects. Each one takes `t` (title), `k` (motion, brand, graphic or video), `y` (year), `c` (three cover colours), and optionally:
   - `img: "images/cover.jpg"` to use your own cover image
-  - `yt: "https://youtube.com/shorts/..."` to show a YouTube video in the project
+  - `video: "videos/clip.mp4"` to play your own video file in the project (keep each file small, around 20 MB or less)
+  - `yt: "https://youtube.com/shorts/..."` to embed a YouTube video instead
   - `b` (description), `r` (role), `tl` (tools)
 - Projects marked `sample:1` are placeholders. Delete them as you add real work.
 

@@ -142,6 +142,8 @@ html.rm .pj[open]{animation:none}
 .pj .sm{font-size:13px;color:var(--mut);border-left:3px solid var(--ac);padding-left:10px}
 .pj .pn{margin-top:auto;padding-top:18px;display:flex;justify-content:space-between;font-weight:600;font-size:14px}
 .pj .pn a:hover{color:var(--ac)}
+.pj .cvb.vid{background:#000;display:flex;align-items:center;justify-content:center;aspect-ratio:auto}
+.pj .cvb.vid video{display:block;width:100%;max-height:80vh;background:#000}
 .pj .cvb.yt{background:#000;display:flex;justify-content:center;align-items:center;aspect-ratio:auto}
 .pj .cvb.yt iframe{border:0;display:block;height:min(80vh,720px);aspect-ratio:9/16;max-width:100%}
 .pj .yl a{color:var(--ac);font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px}

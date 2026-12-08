@@ -4,7 +4,8 @@
      t:"Title"  k:"motion|brand|graphic|video"  y:2026  c:[three colours for the generated cover]
      img:"images/cover.jpg"   an image for the cover (optional; without it the site draws a cover from c)
      b:"A paragraph about the project"   r:"Your role"   tl:"Tools used"   (all optional)
-     yt:"VIDEO_ID"   a YouTube link or id: the project then shows the video player in place of the cover (optional)
+     video:"videos/clip.mp4"   your own video file: the project then plays it in place of the cover (optional)
+     yt:"VIDEO_ID"   a YouTube link or id, if you would rather embed from YouTube (optional)
    The works below are SAMPLES so the site looks complete. Replace them with your own, or delete them all. */
 
 const SITE={name:"Dhawal Themaskar",email:"digidope4@gmail.com",
@@ -18,7 +19,7 @@ video:{n:"Video production",r:"Direction, shoot, edit, colour",d:"Concept, shoot
 };
 
 const P=[
-{t:"Short video",k:"video",y:2026,c:["#0B0B10","#2433FF","#ffffff"],yt:"qrDDkRMbIgk",b:"A short video, playing here from YouTube."},
+{t:"Pyar+Tum: Music Video Edit",k:"video",y:2026,c:["#0B0B10","#2433FF","#ffffff"],img:"images/music-video-edit.jpg",video:"videos/music-video-edit.mp4",r:"Edit",b:"An experimental edit of Nanku’s “Pyar+Tum”, from his 2026 album Pyar N’ Stuff, made for Instagram as a tribute to the artist. It cuts between colour and black-and-white footage with on-screen lyrics, set to a song about someone so captivating they slip from your dreams into real life."},
 {t:"Opening titles",k:"motion",y:2026,c:["#2433FF","#FFC21A","#ffffff"],sample:1},
 {t:"Identity system",k:"brand",y:2026,c:["#0B0B10","#FF4F81","#FFC21A"],sample:1},
 {t:"Launch film",k:"video",y:2026,c:["#14213D","#FFC21A","#ffffff"],sample:1},
