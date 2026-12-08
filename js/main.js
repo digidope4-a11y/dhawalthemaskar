@@ -1,4 +1,4 @@
-/* main.js: layout code (covers, filters, project pages, hero, carousel, routing). Content lives in content.js. */
+/* main.js: layout code (covers, filters, project pages, hero, routing). Content lives in content.js. */
 
 /* ---- Generative covers (swap for real stills or video posters) ---- */
 const art=(p,i,n=0)=>{const src=n?(p.gal||[])[n-1]:p.img;if(src)return`<img src="${src}" alt="${p.t}" loading="lazy">`;const[b,a,c]=p.c,s=i*37%100,v=p.k=="video";let g;
@@ -9,13 +9,7 @@ else g=`<circle cx="560" cy="170" r="150" fill="${a}"/><rect width="800" height=
 return`<svg viewBox="0 0 ${v?800:400} 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Cover art for ${p.t}"><rect width="${v?800:400}" height="500" fill="${b}"/>${g}</svg>`};
 const slug=p=>p.t.toLowerCase().replace(/&amp;/g,"and").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const wide=p=>p.k=="video"||!!p.wide;
-/* Frames: a work with a flip book and highlighted pages (hl) shows as several frames in the home reel and carousel; any other work is one frame. */
-const frames=P.flatMap((p,i)=>p.book&&p.hl?p.hl.map(([n,t,c])=>({p,i,t,c,n,img:p.book[n-1],href:`#p-${slug(p)}/${n}`})):[{p,i,t:p.t,c:p.c[0],href:`#p-${slug(p)}`}]);
-frames.forEach(f=>{if(f.img){const im=new Image();im.src=f.img;im.decode&&im.decode().catch(()=>{})}});
-/* A work with a flip book shows its highlighted pages as a small flip book that turns on its own. */
-const leaves=p=>`<span class="art lv" style="background:${p.hl[0][2]}">${p.hl.map(([n],k)=>`<img src="${p.book[n-1]}" alt="" style="z-index:${p.hl.length-k}" draggable="false"${k>1?' loading="lazy"':""}>`).join("")}</span>`;
-const ftile=f=>`<li${f.img||wide(f.p)?` class="v${f.img?" b":""}"`:""}><a class="tile" href="${f.href}"><span class="art" style="background:${f.c}">${f.img?`<img src="${f.img}" alt="${f.p.t}, ${f.t}" loading="lazy" draggable="false">`:art(f.p,f.i)}</span><span class="cap"><span class="ti">${f.t}</span><span>${f.n?`${f.p.t}, page ${f.n}`:`${f.p.s}, ${f.p.y}`}</span></span></a></li>`;
-const tile=(p,i)=>`<li${wide(p)?' class="v"':""}><a class="tile" href="#p-${slug(p)}">${p.book&&p.hl?leaves(p):`<span class="art" style="background:${p.c[0]}">${art(p,i)}</span>`}<span class="cap"><span class="ti">${p.t}</span><span>${p.s}, ${p.y}</span></span></a></li>`;
+const tile=(p,i)=>{const c=p.book?"v b":wide(p)?"v":"";return`<li${c?` class="${c}"`:""}><a class="tile" href="#p-${slug(p)}"><span class="art" style="background:${p.c[0]}">${art(p,i)}</span><span class="cap"><span class="ti">${p.t}</span><span>${p.s}, ${p.y}</span></span></a></li>`};
 
 const page=i=>{const p=P[i],x=X[i]||[],d=D[p.k],g=G[p.k],q=P[(i+1)%P.length],fg=(c,n,k)=>`<figure class="${c}"><span class="art" style="background:${p.c[0]}">${art(p,i+n,n)}</span><figcaption>${g[k]}</figcaption></figure>`,
 rows=(p.rows||[["The brief",x[0]],["The approach",x[1]],["The result",x[2]]]).map(([h,t])=>`<div class="ed"><h3>${h}</h3><p>${t}</p></div>`);
@@ -44,88 +38,23 @@ if(f){S.d=f.dataset.f;S.s=null;render(f.matches("button")?`[data-f="${S.d}"]`:""
 else if(s){S.s=s.dataset.s||null;render(`[data-s="${s.dataset.s}"]`)}});
 render();
 
-/* ---- Flip-book tiles: every couple of seconds the top page turns; at the end the pages riffle back ---- */
-function turnLeaves(){if(RM||document.hidden)return;
-document.querySelectorAll(".lv").forEach(el=>{const r=el.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>innerHeight||el.closest(".tile:hover,.tile:focus-visible"))return;
-const im=[...el.children],n=im.length,g=im.findIndex(x=>!x.classList.contains("go"));
-if(g<n-1){im[g].classList.add("go")}else{im.forEach((x,k)=>{x.style.transitionDelay=(n-2-k)*110+"ms";x.classList.remove("go")});setTimeout(()=>im.forEach(x=>x.style.transitionDelay=""),n*130+900)}})}
-setInterval(turnLeaves,1900);
-
-/* ---- Hero showreel: a timeline of your works drives the big preview. It autoplays; scrub it with the pointer or a finger; select a clip to open it. ---- */
-const RM=matchMedia("(prefers-reduced-motion:reduce)").matches,f2=n=>String(n).padStart(2,"0"),N=frames.length,SEG=3000;
-const hero=$("#top"),tml=$("#tml"),tr=$("#tr"),phd=$("#phd"),tc=$("#tc"),cv=$("#cv"),ht=$("#ht"),hm=$("#hm"),hgo=$("#hgo");
-const lum=c=>{c=c.length==4?"#"+[...c.slice(1)].map(x=>x+x).join(""):c;const v=parseInt(c.slice(1),16);return(.299*(v>>16&255)+.587*(v>>8&255)+.114*(v&255))/255};
-const plain=s=>s.replace(/&amp;/g,"&");
-tr.innerHTML=frames.map(f=>`<a class="clp" href="${f.href}" aria-label="${f.p.t}, ${f.n?f.t+", page "+f.n:D[f.p.k].n+", "+f.p.y}" style="background:${f.c};color:${lum(f.c)>.55?"#0C0F2E":"#fff"};border-top:.3rem solid ${f.p.c[1]}"><span>${f.t}</span></a>`).join("");
-const clips=[...tr.children];
-$("#rl").innerHTML=Array.from({length:N*4+1},(_,k)=>{const M=k%4==0,x=k/(N*4)*100;return`<i${M?' class="M"':""} style="left:${x}%"></i>`+(M&&k<N*4?`<b style="left:${x}%">00:${f2(k/4*SEG/1000)}</b>`:"")}).join("");
-const R={src:null,pos:0,tgt:0,act:-1,scrub:false,hov:false,fw:false,resume:0,vis:true,last:0,down:0,tcs:""};
-/* d = direction of travel (1 forward, -1 back) for the wipe */
-function show(i,d){
-const f=frames[i],p=f.p,first=R.act<0,newWork=!first&&frames[R.act].i!==f.i,prevSrc=R.src;R.act=i;R.src=f.img||null;
-const alt=plain(p.t)+(f.n?", "+f.t:"");
-cv.className="cv"+(f.img?" b":wide(p)?" v":"");cv.href=f.href;
-cv.innerHTML=f.img?`<img src="${f.img}" alt="${alt}" draggable="false">`:art(p,f.i);
-ht.innerHTML=p.t;hm.textContent=f.n?`${f.t}, page ${f.n} of ${p.book.length}`:`${D[p.k].n}, ${p.s}, ${p.y}`;hgo.href=f.href;hgo.setAttribute("aria-label","View "+alt);
-clips.forEach((c,j)=>{c.tabIndex=j==i?0:-1;j==i?c.setAttribute("aria-current","true"):c.removeAttribute("aria-current")});
-if(RM||first)return;
-const e="cubic-bezier(.2,.8,.2,1)";
-if(f.img&&prevSrc){
-/* page turn: going forward the old page lifts and swings away; going back the new page falls into place */
-const mk=(s,c)=>`<img class="${c}" src="${s}" alt="" draggable="false">`;
-cv.innerHTML=d>0?mk(f.img,"un")+mk(prevSrc,"ov"):mk(prevSrc,"un")+mk(f.img,"ov");
-const ov=cv.lastChild,r=d>0?[0,-100]:[-100,0],sh=d>0?[1,.35]:[.35,1];
-ov.animate([{transform:`perspective(1500px) rotateY(${r[0]}deg)`,filter:`brightness(${sh[0]})`},{transform:`perspective(1500px) rotateY(${r[1]}deg)`,filter:`brightness(${sh[1]})`}],{duration:750,easing:"cubic-bezier(.45,.05,.25,1)",fill:"forwards"}).onfinish=()=>{if(R.act===i)cv.innerHTML=`<img src="${f.img}" alt="${alt}" draggable="false">`}}
-else cv.animate([{clipPath:d>0?"inset(0 0 0 100%)":"inset(0 100% 0 0)"},{clipPath:"inset(0)"}],{duration:450,easing:e});
-(newWork?[ht,hm]:[hm]).forEach(el=>el.animate([{opacity:0,transform:"translateY(.3em)"},{opacity:1,transform:"none"}],{duration:400,easing:e}))}
-function tick(now){
-const dt=Math.min(64,now-(R.last||now));R.last=now;
-if(R.vis&&hero.offsetHeight){
-if(R.scrub)R.pos+=(R.tgt-R.pos)*(RM?1:.35);
-else if(!RM&&!(R.hov||R.fw)&&now>R.resume){R.pos+=dt/(N*SEG);if(R.pos>=1)R.pos-=1}
-const i=Math.min(N-1,Math.max(0,Math.floor(R.pos*N)));
-if(i!==R.act)show(i,((R.act==N-1&&i==0&&!R.scrub)||i>R.act)?1:-1);
-phd.style.transform=`translateX(${R.pos*tml.clientWidth}px)`;phd.classList.toggle("r",R.pos>.82);
-const t=R.pos*N*SEG/1000,s=`00:${f2(Math.floor(t))}:${f2(Math.floor(t%1*24))}`;if(s!==R.tcs){R.tcs=s;tc.textContent=s}}
-requestAnimationFrame(tick)}
-const at=e=>{const r=tml.getBoundingClientRect();return Math.max(0,Math.min(.9999,(e.clientX-r.left)/r.width))};
-tml.addEventListener("pointermove",e=>{R.tgt=at(e);R.scrub=true});
-tml.addEventListener("pointerdown",e=>{R.down=e.clientX;R.tgt=at(e);R.scrub=true});
-const endScrub=e=>{if(R.scrub){R.scrub=false;R.pos=R.tgt}if(e.pointerType!="mouse")R.resume=performance.now()+2500};
-["pointerup","pointercancel","pointerleave"].forEach(t=>tml.addEventListener(t,endScrub));
-tml.addEventListener("click",e=>{if(e.detail&&Math.abs(e.clientX-R.down)>6)e.preventDefault()},true);
-hero.addEventListener("pointerenter",e=>{if(e.pointerType=="mouse")R.hov=true});
-hero.addEventListener("pointerleave",()=>{if(R.hov){R.hov=false;R.resume=performance.now()+900}});
-hero.addEventListener("focusin",e=>{R.fw=true;const i=clips.indexOf(e.target.closest(".clp"));if(i>=0)R.pos=R.tgt=(i+.5)/N});
-hero.addEventListener("focusout",e=>{if(!hero.contains(e.relatedTarget)){R.fw=false;R.resume=performance.now()+900}});
-tr.addEventListener("keydown",e=>{const d=e.key=="ArrowRight"?1:e.key=="ArrowLeft"?-1:0;const c=d&&clips[clips.indexOf(document.activeElement)+d];if(c){e.preventDefault();c.focus()}});
-new IntersectionObserver(([e])=>{R.vis=e.isIntersecting}).observe(hero);
-const heroReset=()=>{R.hov=R.fw=R.scrub=false;R.resume=performance.now()+600};
-show(0,1);requestAnimationFrame(tick);
-
-/* ---- Home works carousel: runs endlessly. Drag or swipe it, scroll the page to speed it up, hover to slow it. ---- */
-const car=$("#car"),trk=$("#trk"),rep=Math.max(1,Math.ceil(8/frames.length)),setH=()=>`<ul class="set">${Array.from({length:rep},()=>frames).flat().map(ftile).join("")}</ul>`;
-trk.innerHTML=setH()+setH();
-trk.children[1].setAttribute("aria-hidden","true");trk.querySelectorAll(".set").forEach((s,k)=>s.querySelectorAll("li").forEach((li,j)=>{if(k==1||j>=frames.length)li.querySelector("a").tabIndex=-1;if(j>=frames.length)li.setAttribute("aria-hidden","true")}));
-const spd=RM?0:-.06; /* pixels per millisecond; negative moves left */
-let ux=0,v=spd,pu=0,drag=null,moved=0,hov=false,last=0,cvis=false,sy=scrollY;
-function cl(now){const per=trk.children[0].offsetWidth,dt=Math.max(1,Math.min(50,now-(last||now)));last=now;
-if(per){if(drag)v=Math.max(-3,Math.min(3,(ux-pu)/dt));
-else{const tv=trk.querySelector(":focus-visible")?0:hov?spd*.25:spd;v+=(tv-v)*(1-Math.exp(-dt/450));ux+=v*dt}
-pu=ux;trk.style.transform=`translate3d(${-((-ux%per+per)%per)}px,0,0)`}
-requestAnimationFrame(cl)}
-requestAnimationFrame(cl);
-car.addEventListener("pointerdown",e=>{if(e.button==0){drag={x:e.clientX,u:ux};moved=0}});
-addEventListener("pointermove",e=>{if(drag){const d=e.clientX-drag.x;moved=Math.max(moved,Math.abs(d));ux=drag.u+d}});
-["pointerup","pointercancel"].forEach(t=>addEventListener(t,()=>{drag=null;setTimeout(()=>{moved=0},0)}));
-car.addEventListener("click",e=>{if(moved>5){e.preventDefault();e.stopPropagation()}},true);
-car.addEventListener("dragstart",e=>e.preventDefault());
-car.addEventListener("pointerenter",e=>{hov=e.pointerType=="mouse"});
-car.addEventListener("pointerleave",()=>{hov=false});
-car.addEventListener("wheel",e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){ux-=e.deltaX;e.preventDefault()}},{passive:false});
-car.addEventListener("focusin",e=>{const li=e.target.closest("li");if(!li)return;const r=li.getBoundingClientRect(),c=car.getBoundingClientRect();if(r.left<c.left)ux+=c.left-r.left+24;else if(r.right>c.right)ux-=r.right-c.right+24});
-new IntersectionObserver(([e])=>{cvis=e.isIntersecting}).observe(car);
-addEventListener("scroll",()=>{const d=scrollY-sy;sy=scrollY;if(!RM&&cvis)v=Math.max(-3,Math.min(3,v-d*.005))},{passive:true});
+/* ---- Hero: a playhead follows the pointer and swells the name in weight. It sweeps across once when the page opens. ---- */
+const RM=matchMedia("(prefers-reduced-motion:reduce)").matches,f2=n=>String(n).padStart(2,"0"),plain=s=>s.replace(/&amp;/g,"&");
+const hero=$("#top"),nm=$("#nm"),ph=$("#ph"),tc=$("#tc"),Ls=[...nm.querySelectorAll(".l")];
+$("#hn").innerHTML=Object.keys(D).map(k=>P.some(p=>p.k==k)?`<a href="#work" data-f="${k}">${D[k].n}</a>`:`<span>${D[k].n}</span>`).join("");
+let cur=RM?.5:0,tgt=.5,intro=!RM,t0=0,raf=0;
+function draw(){const W=nm.clientWidth;if(!W)return;const x=cur*W,R=W*.3;ph.style.transform=`translateX(${x}px)`;
+Ls.forEach(l=>{const c=l.offsetLeft-nm.offsetLeft+l.offsetWidth/2,e=1-Math.min(1,Math.abs(c-x)/R);l.style.fontWeight=Math.round(200+600*e*e*(3-2*e))});
+const t=Math.max(0,Math.min(1,cur))*10;tc.textContent=`00:${f2(Math.floor(t))}:${f2(Math.floor(t%1*24))}`}
+function tick(now){raf=0;
+if(intro){t0=t0||now;const p=Math.min(1,(now-t0)/2400);cur=-.05+1.1*(p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2);if(p==1)intro=false}
+else{cur+=(tgt-cur)*(RM?1:.08);if(Math.abs(tgt-cur)<.0005)cur=tgt}
+draw();if(intro||cur!=tgt)raf=requestAnimationFrame(tick)}
+const go=()=>{if(!raf)raf=requestAnimationFrame(tick)};
+hero.addEventListener("pointermove",e=>{const r=nm.getBoundingClientRect();tgt=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));go()});
+addEventListener("resize",draw);
+const heroReset=()=>{intro=!RM;t0=0;cur=RM?.5:0;draw();go()};
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
 
 /* ---- Flip book: a work with a "book" list of page images gets a page-turning book on its project page. ---- */
 const bookNames=p=>{const n={...p.pt};(p.toc||[]).forEach(([,l])=>l.forEach(([t,k])=>n[k]=t));return n};
@@ -267,7 +196,7 @@ return{to}}
 /* ---- Two views: home, and #work as its own page ---- */
 const base=document.title;let book=null;
 function route(){const[id,pn]=location.hash.slice(1).split("/"),pi=P.findIndex(p=>"p-"+slug(p)==id),w=id=="work",el=id&&document.getElementById(id),home=!w&&pi<0;
-$("#v-home").hidden=!home;$("#v-work").hidden=!w;$("#v-proj").hidden=pi<0;
+$("#v-home").hidden=!home;document.body.classList.toggle("hm",home);$("#v-work").hidden=!w;$("#v-proj").hidden=pi<0;
 if(pi>=0){$("#v-proj").innerHTML=page(pi);if(P[pi].book)book=initBook(P[pi],+pn||0)}
 document.title=pi>=0?P[pi].t.replace(/&amp;/g,"&")+" | Dhawal":w?"Works | Dhawal":base;
 home?$("#nw").removeAttribute("aria-current"):$("#nw").setAttribute("aria-current","page");
