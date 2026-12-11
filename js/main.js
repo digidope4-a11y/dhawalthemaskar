@@ -86,9 +86,13 @@ function fit(){
   const hb=tg.parentElement,cs=getComputedStyle(hb);
   const avail=hb.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
   if(avail<=0)return;
+  const k=innerWidth<700?.985:.996;/* a little air at the sides on phones */
   tg.style.fontSize='100px';
-  const w=tg.getBoundingClientRect().width;
-  if(w>0)tg.style.fontSize=(100*avail/w*.996).toFixed(2)+'px';
+  let w=tg.getBoundingClientRect().width;
+  if(w<=0)return;
+  const fs=100*avail/w*k;tg.style.fontSize=fs.toFixed(2)+'px';
+  w=tg.getBoundingClientRect().width;/* once more: rounding can shift it a little */
+  if(w>avail)tg.style.fontSize=(fs*avail/w*k).toFixed(2)+'px';
 }
 const zLo=()=>-(R*.9+40);
 const TOPF=()=>W<700?.36:.42;
@@ -97,7 +101,7 @@ const xMax=()=>Math.max(0,W/2-cw*(W<700?.5:.72));
 const PF=z=>1300/(1300-z);/* how much the perspective scales something at depth z */
 function size(){
   W=innerWidth;H=innerHeight;const sm=W<700;
-  cw=sm?106:W<1100?136:Math.min(172,W*.12);ch=cw*1.25+28;
+  cw=sm?106:W<1100?136:Math.min(172,W*.12);ch=cw*1.25+(sm?0:28);/* no caption under the cards on phones */
   R=sm?W*.31:Math.min(W*.31,450);
   OZ=zLo()-120;const sc=1300/(1300-OZ);
   obj.style.setProperty('--fs',(Math.min(H*(sm?.42:.56),W*(sm?.85:.62))/sc)+'px');
@@ -381,6 +385,7 @@ root.classList.add('hv');
 size();build();setF('all');
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(view==='home')size();else{W=innerWidth;H=innerHeight}},120)});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(view==='home')fit()});
+addEventListener('load',()=>{if(view==='home')fit()});
 function reveal(){entered=true;root.classList.remove('lo')}
 if(RM){ld.classList.add('done');reveal()}
 else{
