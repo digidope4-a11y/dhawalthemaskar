@@ -310,7 +310,9 @@ function openP(p){
   dl.classList.toggle('wide',!!p.wide&&!p.pages);
   dl.classList.toggle('split',!!p.pages&&pmode==='split');
   if(p.pages){openLong(p,L,pr,n);return}
-  dl.innerHTML=`<button class="x" type="button">Close</button><div class="in">${p.video?`<div class="cvb vid"><video src="${esc(p.video)}"${p.poster||p.img?` poster="${esc(p.poster||p.img)}"`:''} controls playsinline preload="metadata" aria-label="${esc(p.t)}"></video></div>`:p.yt?`<div class="cvb yt"><iframe src="https://www.youtube-nocookie.com/embed/${esc(p.yt)}?rel=0&playsinline=1" title="${esc(p.t)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`:`<div class="cvb">${cover(p)}</div>`}<div class="tx"><p class="mt">${esc(dn(p.k))}${p.y?' · '+p.y:''}</p><h2 id="pt">${esc(p.t)}</h2><p class="bd">${esc(p.b||(D[p.k]&&D[p.k].d)||'')}</p>`
+  /* loop:1 = starts by itself, muted (browsers only allow silent autoplay), repeats; the controls stay so sound is one click away */
+  const vattr=p.loop?` muted loop preload="auto"${RM?'':' autoplay'}`:' preload="metadata"';
+  dl.innerHTML=`<button class="x" type="button">Close</button><div class="in">${p.video?`<div class="cvb vid"><video src="${esc(p.video)}"${p.poster||p.img?` poster="${esc(p.poster||p.img)}"`:''} controls playsinline${vattr} aria-label="${esc(p.t)}"></video></div>`:p.yt?`<div class="cvb yt"><iframe src="https://www.youtube-nocookie.com/embed/${esc(p.yt)}?rel=0&playsinline=1" title="${esc(p.t)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`:`<div class="cvb">${cover(p)}</div>`}<div class="tx"><p class="mt">${esc(dn(p.k))}${p.y?' · '+p.y:''}</p><h2 id="pt">${esc(p.t)}</h2><p class="bd">${esc(p.b||(D[p.k]&&D[p.k].d)||'')}</p>`
    +`<dl>${p.r||(D[p.k]&&D[p.k].r)?`<dt>Role</dt><dd>${esc(p.r||D[p.k].r)}</dd>`:''}${p.tl?`<dt>Tools</dt><dd>${esc(p.tl)}</dd>`:''}${p.y?`<dt>Year</dt><dd>${p.y}</dd>`:''}</dl>`
    +(p.yt?`<p class="yl"><a href="https://www.youtube.com/shorts/${esc(p.yt)}" target="_blank" rel="noopener">Watch on YouTube ↗</a></p>`:'')
    +(p.sample?`<p class="sm">Sample project. Replace it with your own work in js/content.js.</p>`:'')
@@ -318,6 +320,7 @@ function openP(p){
    +`</div></div>`;
   if(!dl.open)dl.showModal();
   dl.scrollTop=0;dl.focus({preventScroll:true});
+  if(p.loop&&!RM){const v=dl.querySelector('video');if(v){v.muted=true;const r=v.play();if(r&&r.catch)r.catch(()=>{})}}
 }
 function clearHash(){try{history.replaceState(null,'',location.pathname+location.search+curHash)}catch(e){}}
 const navA=Array.from(document.querySelectorAll('.top nav a'));
