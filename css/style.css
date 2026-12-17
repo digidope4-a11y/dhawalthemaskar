@@ -151,6 +151,25 @@ html.rm .pj[open]{animation:none}
 .pj.wide .bd{grid-column:2;grid-row:1/3;max-width:60ch}
 .pj.wide dl{grid-column:2;grid-row:3}
 .pj.wide .pn{grid-column:1/-1}
+/* image slider (gal:[…]) */
+.pj .cvb.gal{position:relative;background:#141416;min-height:0;height:min(80vh,720px);overflow:hidden}
+.pj .gal:focus{outline:none}.pj .gal:focus-visible{outline:2px solid var(--ac);outline-offset:-3px}
+.pj .gtr{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.pj .gtr::-webkit-scrollbar{display:none}
+.pj .gsl{flex:0 0 100%;height:100%;margin:0;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;padding:clamp(14px,2.4vw,28px) clamp(14px,2.4vw,28px) 52px}
+.pj .cvb.gal .gsl img{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.pj .gar{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#0B0B10;font:600 18px/1 inherit;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.pj .gar:hover{background:var(--ac);color:#fff}
+.pj .gp{left:12px}.pj .gn{right:12px}
+.pj .gdt{position:absolute;left:0;right:0;bottom:18px;display:flex;justify-content:center;gap:8px}
+.pj .gdt button{width:8px;height:8px;padding:0;border:0;border-radius:99px;background:rgba(255,255,255,.4);cursor:pointer;transition:width .25s,background .25s}
+.pj .gdt button[aria-current]{width:22px;background:#fff}
+.pj .gct{position:absolute;right:16px;bottom:12px;color:#c9ccd6;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+/* fill:1 = side by side, with the video panel shaped like the video (3:2), so the picture fills it with no black bars */
+.pj.fill{width:min(1240px,94vw)}
+.pj.fill .in{grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);min-height:0}
+.pj.fill .cvb.vid{position:relative;min-height:0;aspect-ratio:3/2;align-self:stretch}
+.pj.fill .cvb.vid video{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover}
 /* long case study: pages stacked in one scroll */
 .pj.long{width:min(1360px,98vw);max-height:94vh;background:#0B0B10;color:#fff}
 .pj.long .lbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;padding:10px 14px 10px 22px;background:rgba(11,11,16,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-size:14px;font-weight:600}
@@ -202,6 +221,10 @@ html.rm .pj[open]{animation:none}
  .pj .in{grid-template-columns:1fr}
  .pj.wide .tx{display:flex}
  .pj .cvb{aspect-ratio:4/3;min-height:0}
+ .pj.fill .in{grid-template-columns:1fr}
+ .pj .cvb.gal{height:min(72vh,560px);aspect-ratio:auto}
+ .pj .gar{width:36px;height:36px;font-size:16px}
+ .pj.fill .cvb.vid{aspect-ratio:3/2}
  .pj .cvb.yt iframe{height:min(66vh,600px)}
  .pj.long .lhead{grid-template-columns:1fr;align-items:start}
  .pj.long{width:100vw;max-height:100vh;border-radius:0}

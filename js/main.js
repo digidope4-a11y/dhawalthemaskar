@@ -9,6 +9,7 @@ const TAU=Math.PI*2;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const slug=t=>String(t).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'work';
 const dn=k=>(D[k]&&D[k].n)||k;
+const inK=(p,k)=>p.k===k||(p.also||[]).includes(k);
 
 /* data */
 const seen={};
@@ -58,12 +59,12 @@ for(let i=0;i<LAYERS;i++){
 /* static content */
 $('#mail').textContent=SITE.email;$('#mail').href='mailto:'+SITE.email;
 $('#soc').innerHTML=SITE.social.map(([n,u])=>u&&u!=='#'?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`:`<span title="Add the link in js/content.js">${esc(n)}</span>`).join('');
-grid.innerHTML=P.map((p,n)=>`<a class="gc" href="#/w/${p.s}" data-k="${esc(p.k)}" style="--i:${n}"><span class="cv">${cover(p)}</span><span class="cp"><span>${esc(p.t)}</span><span>${p.y||''}</span></span><span class="ck">${esc(dn(p.k))}</span></a>`).join('');
+grid.innerHTML=P.map((p,n)=>`<a class="gc" href="#/w/${p.s}" data-k="${esc([p.k,...(p.also||[])].join(' '))}" style="--i:${n}"><span class="cv">${cover(p)}</span><span class="cp"><span>${esc(p.t)}</span><span>${p.y||''}</span></span><span class="ck">${esc(dn(p.k))}</span></a>`).join('');
 $('#dc').innerHTML=Object.keys(D).map((k,i)=>`<div class="disc"><span class="n">0${i+1}</span><h3>${esc(D[k].n)}</h3><p class="r">${esc(D[k].r)}</p><p>${esc(D[k].d)}</p></div>`).join('');
 
 /* filters */
 let F='all',list=P.slice();
-const have=[...new Set(P.map(p=>p.k))];
+const have=[...new Set([...P.map(p=>p.k),...P.flatMap(p=>p.also||[])])];
 const opts=[['all','All'],...have.map(k=>[k,dn(k)])];
 ['hf','wf'].forEach(id=>{
   const el=$('#'+id);
@@ -71,9 +72,9 @@ const opts=[['all','All'],...have.map(k=>[k,dn(k)])];
   el.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setF(b.dataset.f)});
 });
 function setF(k){
-  F=k;list=k==='all'?P.slice():P.filter(p=>p.k===k);
+  F=k;list=k==='all'?P.slice():P.filter(p=>inK(p,k));
   document.querySelectorAll('.flt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===k));
-  grid.querySelectorAll('.gc').forEach(a=>a.hidden=k!=='all'&&a.dataset.k!==k);
+  grid.querySelectorAll('.gc').forEach(a=>a.hidden=k!=='all'&&!a.dataset.k.split(' ').includes(k));
   $('#gnone').hidden=list.length>0;$('#gnone').textContent=P.length?'Nothing here yet.':'New work is on its way.';
   build();
 }
@@ -302,24 +303,44 @@ function openLong(p,L,pr,n){
   if(!dl.open)dl.showModal();
   dl.scrollTop=0;pane.focus({preventScroll:true});
 }
+/* gal:[…] = image slider: swipe or scroll, arrow buttons, dots, and the left/right keys */
+function galHTML(p){
+  const n=p.gal.length;
+  return `<div class="cvb gal" tabindex="0" role="region" aria-roledescription="carousel" aria-label="${esc(p.t)}"><div class="gtr">${p.gal.map((s,i)=>`<figure class="gsl" aria-label="${i+1} of ${n}"><img src="${esc(s)}" alt="${esc(p.t)}, image ${i+1} of ${n}" ${i?'loading="lazy"':''} decoding="async"></figure>`).join('')}</div>`
+   +(n>1?`<button class="gar gp" type="button" aria-label="Previous image">←</button><button class="gar gn" type="button" aria-label="Next image">→</button><div class="gdt">${p.gal.map((_,i)=>`<button type="button" aria-label="Show image ${i+1}"${i?'':' aria-current="true"'}></button>`).join('')}</div><span class="gct">1 / ${n}</span>`:'')+`</div>`;
+}
+function galInit(){
+  const g=dl.querySelector('.gal');if(!g)return;
+  const tr=g.querySelector('.gtr'),sl=[...tr.children],dots=[...g.querySelectorAll('.gdt button')],ct=g.querySelector('.gct'),n=sl.length;
+  const cur=()=>Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth));
+  const go=i=>{i=(i+n)%n;tr.scrollTo({left:i*tr.clientWidth,behavior:RM?'auto':'smooth'})};
+  const upd=()=>{const i=Math.min(n-1,Math.max(0,cur()));dots.forEach((d,k)=>d.toggleAttribute('aria-current',k===i));if(ct)ct.textContent=(i+1)+' / '+n};
+  tr.addEventListener('scroll',()=>requestAnimationFrame(upd),{passive:true});
+  g.querySelector('.gp')?.addEventListener('click',()=>go(cur()-1));
+  g.querySelector('.gn')?.addEventListener('click',()=>go(cur()+1));
+  dots.forEach((d,k)=>d.addEventListener('click',()=>go(k)));
+  g.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(cur()+1)}else if(e.key==='ArrowLeft'){e.preventDefault();go(cur()-1)}});
+}
 function openP(p){
   const L=list.includes(p)?list:P,li=L.indexOf(p),n=L[(li+1)%L.length],pr=L[(li-1+L.length)%L.length];
   if(pobs){pobs.disconnect();pobs=null}
   stopAuto();curP=p;
   dl.classList.toggle('long',!!p.pages);
   dl.classList.toggle('wide',!!p.wide&&!p.pages);
+  dl.classList.toggle('fill',!!p.fill&&!p.wide&&!p.pages);
   dl.classList.toggle('split',!!p.pages&&pmode==='split');
   if(p.pages){openLong(p,L,pr,n);return}
   /* loop:1 = starts by itself with sound and repeats. If the browser blocks sound (no click on the page yet, e.g. a shared link), it plays muted instead */
   const vattr=p.loop?' loop preload="auto"':' preload="metadata"';
-  dl.innerHTML=`<button class="x" type="button">Close</button><div class="in">${p.video?`<div class="cvb vid"><video src="${esc(p.video)}"${p.poster||p.img?` poster="${esc(p.poster||p.img)}"`:''} controls playsinline${vattr} aria-label="${esc(p.t)}"></video></div>`:p.yt?`<div class="cvb yt"><iframe src="https://www.youtube-nocookie.com/embed/${esc(p.yt)}?rel=0&playsinline=1" title="${esc(p.t)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`:`<div class="cvb">${cover(p)}</div>`}<div class="tx"><p class="mt">${esc(dn(p.k))}${p.y?' · '+p.y:''}</p><h2 id="pt">${esc(p.t)}</h2><p class="bd">${esc(p.b||(D[p.k]&&D[p.k].d)||'')}</p>`
+  dl.classList.toggle('galp',!!p.gal);
+  dl.innerHTML=`<button class="x" type="button">Close</button><div class="in">${p.gal?galHTML(p):p.video?`<div class="cvb vid"><video src="${esc(p.video)}"${p.poster||p.img?` poster="${esc(p.poster||p.img)}"`:''} controls playsinline${vattr} aria-label="${esc(p.t)}"></video></div>`:p.yt?`<div class="cvb yt"><iframe src="https://www.youtube-nocookie.com/embed/${esc(p.yt)}?rel=0&playsinline=1" title="${esc(p.t)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`:`<div class="cvb">${cover(p)}</div>`}<div class="tx"><p class="mt">${esc(dn(p.k))}${p.y?' · '+p.y:''}</p><h2 id="pt">${esc(p.t)}</h2><p class="bd">${esc(p.b||(D[p.k]&&D[p.k].d)||'')}</p>`
    +`<dl>${p.r||(D[p.k]&&D[p.k].r)?`<dt>Role</dt><dd>${esc(p.r||D[p.k].r)}</dd>`:''}${p.tl?`<dt>Tools</dt><dd>${esc(p.tl)}</dd>`:''}${p.y?`<dt>Year</dt><dd>${p.y}</dd>`:''}</dl>`
    +(p.yt?`<p class="yl"><a href="https://www.youtube.com/shorts/${esc(p.yt)}" target="_blank" rel="noopener">Watch on YouTube ↗</a></p>`:'')
-   +(p.sample?`<p class="sm">Sample project. Replace it with your own work in js/content.js.</p>`:'')
    +(L.length>1?`<div class="pn"><a href="#/w/${pr.s}">← Previous</a><a href="#/w/${n.s}">Next →</a></div>`:'')
    +`</div></div>`;
   if(!dl.open)dl.showModal();
   dl.scrollTop=0;dl.focus({preventScroll:true});
+  if(p.gal)galInit();
   if(p.loop&&!RM){const v=dl.querySelector('video');if(v){v.muted=false;const r=v.play();if(r&&r.catch)r.catch(()=>{if(!v.isConnected)return;v.muted=true;const r2=v.play();if(r2&&r2.catch)r2.catch(()=>{})})}}
 }
 function clearHash(){try{history.replaceState(null,'',location.pathname+location.search+curHash)}catch(e){}}

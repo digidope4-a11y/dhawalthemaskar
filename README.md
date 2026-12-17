@@ -22,6 +22,5 @@ Everything you change often is in `js/content.js`:
   - `video: "videos/clip.mp4"` to play your own video file in the project (keep each file small, around 20 MB or less)
   - `yt: "https://youtube.com/shorts/..."` to embed a YouTube video instead
   - `b` (description), `r` (role), `tl` (tools)
-- Projects marked `sample:1` are placeholders. Delete them as you add real work.
 
 The look is in `css/style.css`, the behaviour in `js/main.js`.
